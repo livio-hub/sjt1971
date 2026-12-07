@@ -719,8 +719,14 @@
     .pres-btn:hover { background: rgba(255,255,255,0.2); }
     .pres-btn.active-toggle { background: #38BDF8; color: #0B2545; border-color: #38BDF8; }
 
-    .pres-progress { height: 4px; background: rgba(255,255,255,0.1); width: 100%; }
-    .pres-progress-fill { height: 100%; background: linear-gradient(90deg, #38BDF8, #4ADE80, #FB923C); transition: width 0.25s ease; }
+    .pres-progress { height: 4px; background: rgba(255,255,255,0.1); width: 100%; overflow: hidden; }
+    .pres-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38BDF8, #4ADE80, #FB923C, #38BDF8);
+      background-size: 200% 100%;
+      animation: ribbonFlow 6s linear infinite;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
     .pres-stage {
       flex: 1;
@@ -729,33 +735,118 @@
       justify-content: center;
       padding: 18px 28px;
       overflow-y: auto;
+      overflow-x: hidden;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 26px 26px;
     }
+    /* Ambient Drifting BPS Aurora Orbs Behind Slide */
+    .stage-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      pointer-events: none;
+      opacity: 0.34;
+      z-index: 0;
+      will-change: transform;
+    }
+    .stage-orb-1 {
+      width: 420px; height: 420px;
+      background: radial-gradient(circle, #0284C7 0%, transparent 70%);
+      top: -110px; left: -60px;
+      animation: orbFloatA 16s ease-in-out infinite alternate;
+    }
+    .stage-orb-2 {
+      width: 360px; height: 360px;
+      background: radial-gradient(circle, #65A30D 0%, transparent 70%);
+      bottom: -100px; right: 6%;
+      animation: orbFloatB 19s ease-in-out infinite alternate;
+    }
+    .stage-orb-3 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, #F97316 0%, transparent 70%);
+      top: 18%; right: -70px;
+      opacity: 0.22;
+      animation: orbFloatC 14s ease-in-out infinite alternate;
+    }
+
     .slide-canvas {
       width: 100%;
       max-width: 1160px;
       min-height: 600px;
-      background: #FFFFFF;
-      border-radius: 22px;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FBFF 100%);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 24px;
+      box-shadow: 0 32px 80px rgba(3, 12, 28, 0.52), 0 0 0 1px rgba(148, 163, 184, 0.14);
       padding: 34px 44px;
       position: relative;
+      z-index: 2;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      animation: slideIn 0.2s ease;
     }
+    .slide-canvas.trans-next { animation: slideFromRight 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .slide-canvas.trans-prev { animation: slideFromLeft 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .slide-canvas.trans-tab  { animation: tabFade 0.26s ease both; }
     .slide-canvas.dark-slide {
-      background: linear-gradient(135deg, #0B2545 0%, #103766 55%, #0066B2 100%);
+      background: linear-gradient(125deg, #071931 0%, #0E3463 45%, #0066B2 80%, #0A274D 100%);
+      background-size: 220% 220%;
+      animation-name: darkGradientDrift;
+      animation-duration: 14s;
+      animation-iteration-count: infinite;
+      animation-direction: alternate;
+      border-color: rgba(125, 211, 252, 0.22);
       color: #fff;
     }
+    .slide-canvas.dark-slide.trans-next { animation: slideFromRight 0.44s cubic-bezier(0.22, 1, 0.36, 1), darkGradientDrift 14s ease-in-out infinite alternate; }
+    .slide-canvas.dark-slide.trans-prev { animation: slideFromLeft 0.44s cubic-bezier(0.22, 1, 0.36, 1), darkGradientDrift 14s ease-in-out infinite alternate; }
+
     .slide-canvas::before {
       content: '';
       position: absolute;
       top: 0; left: 0; right: 0;
       height: 6px;
-      background: linear-gradient(90deg, #0077C8 0%, #0077C8 33.3%, #65A30D 33.3%, #65A30D 66.6%, #F97316 66.6%, #F97316 100%);
+      background: linear-gradient(90deg, #0077C8, #38BDF8, #65A30D, #84CC16, #F97316, #0077C8);
+      background-size: 220% 100%;
+      animation: ribbonFlow 9s linear infinite;
+      z-index: 3;
     }
+    .slide-canvas::after {
+      content: '';
+      position: absolute;
+      width: 360px; height: 360px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 119, 200, 0.08) 0%, transparent 70%);
+      bottom: -140px; right: -100px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .slide-canvas.dark-slide::after {
+      width: 460px; height: 460px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(132, 204, 22, 0.08) 45%, transparent 72%);
+      top: -140px; right: -100px;
+      bottom: auto;
+      animation: orbFloatA 12s ease-in-out infinite alternate;
+    }
+    .slide-canvas > * { position: relative; z-index: 2; }
+
+    /* Subtle Dimensional Card Lift Inside Slides */
+    .slide-canvas .card,
+    .slide-canvas .cycle-card,
+    .slide-canvas .pecah-card,
+    .slide-canvas .comp-card,
+    .slide-canvas .spec-item,
+    .slide-canvas .metric-box {
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, border-color 0.26s ease, opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide-canvas .card:hover,
+    .slide-canvas .cycle-card:hover,
+    .slide-canvas .pecah-card:hover,
+    .slide-canvas .comp-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px -6px rgba(11, 37, 69, 0.12);
+    }
+
     .slide-kicker {
       font-size: 12px;
       font-weight: 800;
@@ -788,23 +879,25 @@
       color: var(--slate-700);
       cursor: pointer;
       font-family: inherit;
+      transition: all 0.18s ease;
     }
-    .slide-subtab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .slide-subtab:hover { border-color: var(--blue); color: var(--blue); }
+    .slide-subtab.active { background: var(--navy); color: #fff; border-color: var(--navy); box-shadow: 0 4px 12px rgba(11, 37, 69, 0.22); }
 
-    /* Progressive Reveal / Build Animations (PowerPoint-style) */
+    /* Progressive Reveal / Build Animations (Spring + Active Focus Spotlight) */
     .slide-canvas .frag {
       opacity: 0;
-      transform: translateY(18px) scale(0.985);
+      transform: translateY(22px) scale(0.97);
       pointer-events: none;
-      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1.12, 0.36, 1), box-shadow 0.35s ease;
     }
     .slide-canvas tr.frag {
-      transform: translateX(-14px);
+      transform: translateX(-18px);
     }
     .slide-canvas tr.frag td {
       opacity: 0;
       border-bottom-color: transparent;
-      transition: opacity 0.35s ease, border-bottom-color 0.35s ease;
+      transition: opacity 0.38s ease, border-bottom-color 0.38s ease, background-color 0.35s ease;
     }
     .slide-canvas .frag.shown,
     .slide-canvas.no-anim .frag {
@@ -812,10 +905,19 @@
       transform: none;
       pointer-events: auto;
     }
+    .slide-canvas .frag.active-focus:not(tr):not(li) {
+      box-shadow: 0 12px 28px -6px rgba(0, 119, 200, 0.2), 0 0 0 2px rgba(0, 119, 200, 0.34);
+    }
+    .slide-canvas.dark-slide .frag.active-focus {
+      box-shadow: 0 12px 30px rgba(56, 189, 248, 0.22), 0 0 0 1.5px rgba(125, 211, 252, 0.55);
+    }
     .slide-canvas tr.frag.shown td,
     .slide-canvas.no-anim tr.frag td {
       opacity: 1;
       border-bottom-color: var(--slate-200);
+    }
+    .slide-canvas tr.frag.active-focus td {
+      background: rgba(0, 119, 200, 0.08) !important;
     }
     .slide-canvas.has-more { cursor: pointer; }
     .slide-canvas.has-more button,
@@ -824,15 +926,36 @@
     .frag-hint {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       font-size: 11.5px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
       background: rgba(56, 189, 248, 0.16);
       color: #7DD3FC;
       border: 1px solid rgba(56, 189, 248, 0.35);
     }
+    .frag-hint::before {
+      content: '';
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #38BDF8;
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+    .frag-hint.done::before {
+      background: #4ADE80;
+      animation: none;
+    }
+
+    @keyframes orbFloatA { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(45px, 35px) scale(1.12); } }
+    @keyframes orbFloatB { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-40px, -30px) scale(1.1); } }
+    @keyframes orbFloatC { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-25px, 40px) scale(1.08); } }
+    @keyframes ribbonFlow { 0% { background-position: 0% 50%; } 100% { background-position: 220% 50%; } }
+    @keyframes darkGradientDrift { 0% { background-position: 0% 30%; } 100% { background-position: 100% 70%; } }
+    @keyframes slideFromRight { 0% { opacity: 0; transform: translateX(36px) scale(0.985); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
+    @keyframes slideFromLeft  { 0% { opacity: 0; transform: translateX(-36px) scale(0.985); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
+    @keyframes tabFade        { 0% { opacity: 0.65; transform: translateY(6px); } 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes pulseDot       { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.75); } }
     .frag-hint.done {
       background: rgba(74, 222, 128, 0.16);
       color: #86EFAC;
@@ -1427,6 +1550,9 @@
     <div class="pres-progress"><div class="pres-progress-fill" id="presProgressFill"></div></div>
 
     <div class="pres-stage" style="position:relative;">
+      <div class="stage-orb stage-orb-1"></div>
+      <div class="stage-orb stage-orb-2"></div>
+      <div class="stage-orb stage-orb-3"></div>
       <div class="slide-canvas" id="slideCanvas" onclick="handleCanvasClick(event)"></div>
       <!-- Overlay Kamus Lengkap Permenpan 38/2017 di dalam Mode Presentasi -->
       <div id="presKamusModal" style="display:none; position:absolute; inset:16px 28px; background:#fff; border-radius:20px; box-shadow:0 28px 70px rgba(0,0,0,0.55); z-index:40; padding:24px 28px; overflow-y:auto; max-width:1160px; margin:0 auto; border-top:6px solid var(--blue);">
@@ -2940,10 +3066,13 @@
       const frags = canvas.querySelectorAll(".frag");
       const total = frags.length;
       if (!presAnimEnabled) {
-        frags.forEach(el => el.classList.add("shown"));
+        frags.forEach(el => { el.classList.add("shown"); el.classList.remove("active-focus"); });
         currentFragCount = total;
       } else {
-        frags.forEach((el, i) => el.classList.toggle("shown", i < currentFragCount));
+        frags.forEach((el, i) => {
+          el.classList.toggle("shown", i < currentFragCount);
+          el.classList.toggle("active-focus", currentFragCount > 0 && i === currentFragCount - 1 && currentFragCount <= total);
+        });
       }
       const nextTabLbl = getNextTabLabel();
       const hasMoreFrags = presAnimEnabled && currentFragCount < total;
@@ -2965,10 +3094,12 @@
       }
     }
 
-    function renderSlide(showAllOnEnter = false) {
+    function renderSlide(showAllOnEnter = false, transDir = "tab") {
       const s = SLIDES[currentSlide];
       const canvas = document.getElementById("slideCanvas");
       canvas.className = "slide-canvas" + (s.dark ? " dark-slide" : "");
+      void canvas.offsetWidth; // trigger fresh CSS transition animation
+      if (presAnimEnabled && transDir) canvas.classList.add("trans-" + transDir);
       canvas.innerHTML = s.render();
       const total = canvas.querySelectorAll(".frag").length;
       currentFragCount = (showAllOnEnter || !presAnimEnabled) ? total : 0;
@@ -3070,7 +3201,7 @@
       if (currentSlide < SLIDES.length - 1) {
         currentSlide++;
         resetSlideTabToStart(currentSlide);
-        renderSlide(false);
+        renderSlide(false, "next");
       }
     }
 
@@ -3119,14 +3250,15 @@
       if (currentSlide > 0) {
         currentSlide--;
         setSlideTabToEnd(currentSlide);
-        renderSlide(true);
+        renderSlide(true, "prev");
       }
     }
 
     function goToSlide(i) {
+      const dir = i >= currentSlide ? "next" : "prev";
       currentSlide = i;
       resetSlideTabToStart(currentSlide);
-      renderSlide(false);
+      renderSlide(false, dir);
     }
 
     function toggleSpeakerNotes() {
