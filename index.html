@@ -692,15 +692,30 @@
     .pres-overlay.open { display: flex; }
 
     .pres-topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 60;
       height: 54px;
-      background: rgba(11, 37, 69, 0.96);
-      border-bottom: 1px solid rgba(255,255,255,0.12);
+      background: rgba(11, 37, 69, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 10px 30px rgba(3, 12, 28, 0.45);
       padding: 0 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       color: #E2E8F0;
-      flex-shrink: 0;
+      transform: translateY(-102%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    .pres-overlay.show-top .pres-topbar,
+    .pres-topbar:hover,
+    .pres-topbar:focus-within {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
     }
     .pres-top-left { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 700; }
     .pres-top-right { display: flex; align-items: center; gap: 8px; }
@@ -719,7 +734,16 @@
     .pres-btn:hover { background: rgba(255,255,255,0.2); }
     .pres-btn.active-toggle { background: #38BDF8; color: #0B2545; border-color: #38BDF8; }
 
-    .pres-progress { height: 4px; background: rgba(255,255,255,0.1); width: 100%; overflow: hidden; }
+    .pres-progress {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 62;
+      height: 4px;
+      background: rgba(255,255,255,0.08);
+      width: 100%;
+      overflow: hidden;
+      pointer-events: none;
+    }
     .pres-progress-fill {
       height: 100%;
       background: linear-gradient(90deg, #38BDF8, #4ADE80, #FB923C, #38BDF8);
@@ -728,12 +752,35 @@
       transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    .pres-mini-hud {
+      position: fixed;
+      bottom: 14px;
+      right: 20px;
+      z-index: 55;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(11, 37, 69, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      backdrop-filter: blur(8px);
+      color: rgba(226, 232, 240, 0.82);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .pres-overlay.show-bottom .pres-mini-hud,
+    .pres-overlay.notes-open .pres-mini-hud {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
     .pres-stage {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px 28px;
+      padding: 22px 44px;
       overflow-y: auto;
       overflow-x: hidden;
       background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
@@ -770,14 +817,15 @@
     }
 
     .slide-canvas {
-      width: 100%;
-      max-width: 1160px;
-      min-height: 600px;
-      background: linear-gradient(180deg, #FFFFFF 0%, #F8FBFF 100%);
-      border: 1px solid rgba(255, 255, 255, 0.75);
+      width: 88%;
+      max-width: 1280px;
+      min-height: 590px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 251, 255, 0.95) 100%);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.78);
       border-radius: 24px;
-      box-shadow: 0 32px 80px rgba(3, 12, 28, 0.52), 0 0 0 1px rgba(148, 163, 184, 0.14);
-      padding: 34px 44px;
+      box-shadow: 0 30px 75px rgba(3, 12, 28, 0.54), 0 0 0 1px rgba(148, 163, 184, 0.16);
+      padding: 30px 44px;
       position: relative;
       z-index: 2;
       overflow: hidden;
@@ -918,12 +966,12 @@
     .slide-live-bars i:nth-child(5) { height: 13px; background: #F97316; animation-delay: 0.88s; }
     .dark-slide .slide-live-bars { opacity: 0.92; }
 
-    /* Closing Slide Formula Banner: Ikhtiar + Doa = Tawakal */
+    /* Closing Slide Formula Banner: Ikhtiar + Doa = Tawakal (step-by-step reveal) */
     .tawakal-banner {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(110deg, rgba(14, 165, 233, 0.2), rgba(132, 204, 22, 0.16), rgba(249, 115, 22, 0.2));
-      border: 1.5px solid rgba(125, 211, 252, 0.42);
+      background: transparent;
+      border: 1.5px solid transparent;
       border-radius: 16px;
       padding: 13px 20px;
       display: flex;
@@ -931,6 +979,12 @@
       align-items: center;
       justify-content: center;
       gap: 12px;
+      transition: background 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease;
+    }
+    .tawakal-banner:has(.frag.shown),
+    .slide-canvas.no-anim .tawakal-banner {
+      background: linear-gradient(110deg, rgba(14, 165, 233, 0.2), rgba(132, 204, 22, 0.16), rgba(249, 115, 22, 0.2));
+      border-color: rgba(125, 211, 252, 0.42);
       animation: softGlowPulse 3.6s ease-in-out infinite alternate;
     }
     .tawakal-banner::after {
@@ -941,8 +995,24 @@
       width: 45%;
       background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.18), transparent);
       transform: skewX(-20deg);
-      animation: shimmerSweep 4.2s ease-in-out infinite;
+      opacity: 0;
       pointer-events: none;
+    }
+    .tawakal-banner:has(.frag.shown)::after,
+    .slide-canvas.no-anim .tawakal-banner::after {
+      opacity: 1;
+      animation: shimmerSweep 4.2s ease-in-out infinite;
+    }
+    .tawakal-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .slide-canvas.dark-slide .tawakal-step.frag.active-focus {
+      box-shadow: none !important;
+    }
+    .slide-canvas.dark-slide .tawakal-step.frag.active-focus .tawakal-chip {
+      box-shadow: 0 12px 28px rgba(56, 189, 248, 0.32), 0 0 0 1.5px rgba(125, 211, 252, 0.72);
     }
     .tawakal-chip {
       display: inline-flex;
@@ -1143,12 +1213,12 @@
     }
 
     .slide-kicker {
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--blue);
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       display: inline-block;
       width: fit-content;
       transition: letter-spacing 0.25s ease, color 0.25s ease;
@@ -1156,11 +1226,11 @@
     .slide-kicker:hover { letter-spacing: 0.12em; }
     .dark-slide .slide-kicker { color: #7DD3FC; }
     .slide-h2 {
-      font-size: clamp(22px, 2.6vw, 31px);
+      font-size: clamp(25px, 2.9vw, 37px);
       font-weight: 800;
       color: var(--navy);
       line-height: 1.22;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
       position: relative;
       display: inline-block;
       width: fit-content;
@@ -1178,17 +1248,17 @@
     }
     .slide-h2:hover::after { width: 100%; }
     .dark-slide .slide-h2 { color: #fff; }
-    .slide-lead { font-size: 14.5px; color: var(--slate-600); margin-top: -10px; margin-bottom: 16px; }
+    .slide-lead { font-size: 16.5px; color: var(--slate-600); margin-top: -10px; margin-bottom: 18px; line-height: 1.55; }
     .dark-slide .slide-lead { color: #CBD5E1; }
 
     /* Sub-tabs inside slides (e.g. Slide 4 & Slide 10) */
-    .slide-subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .slide-subtabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
     .slide-subtab {
-      padding: 7px 14px;
-      border-radius: 9px;
+      padding: 9px 17px;
+      border-radius: 10px;
       border: 1.5px solid var(--slate-300);
       background: var(--slate-50);
-      font-size: 12.5px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--slate-700);
       cursor: pointer;
@@ -1197,6 +1267,58 @@
     }
     .slide-subtab:hover { border-color: var(--blue); color: var(--blue); transform: translateY(-2px); box-shadow: 0 5px 12px rgba(0, 119, 200, 0.14); }
     .slide-subtab.active { background: var(--navy); color: #fff; border-color: var(--navy); box-shadow: 0 4px 12px rgba(11, 37, 69, 0.22); }
+
+    /* Larger, Projector-Friendly Typography & Spacing Inside Presentation Canvas */
+    .slide-canvas .opt-btn {
+      padding: 13px 18px !important;
+      font-size: 15.5px !important;
+      line-height: 1.48;
+      gap: 14px;
+    }
+    .slide-canvas .opt-key {
+      width: 32px;
+      height: 32px;
+      font-size: 14.5px;
+    }
+    .slide-canvas .clean-table { font-size: 15px !important; }
+    .slide-canvas .clean-table th,
+    .slide-canvas .clean-table td { padding: 12px 15px; line-height: 1.5; }
+    .slide-canvas .callout {
+      font-size: 15px !important;
+      padding: 15px 20px !important;
+      line-height: 1.58;
+    }
+    .slide-canvas .explain-box { padding: 15px 20px !important; }
+    .slide-canvas .explain-box h5 { font-size: 15.5px !important; margin-bottom: 5px !important; }
+    .slide-canvas .explain-box p { font-size: 14.8px !important; line-height: 1.58; }
+    .slide-canvas .card h4,
+    .slide-canvas .cycle-card h4,
+    .slide-canvas .pecah-card h4 { font-size: 17.5px !important; }
+    .slide-canvas .card p,
+    .slide-canvas .card li,
+    .slide-canvas .cycle-card p,
+    .slide-canvas .pecah-card p { font-size: 15px !important; line-height: 1.56; }
+    .slide-canvas .comp-card { padding: 20px 22px !important; gap: 11px !important; }
+    .slide-canvas .comp-title { font-size: 18px !important; }
+    .slide-canvas .asesor-quote { font-size: 14px !important; padding: 10px 14px !important; line-height: 1.52; }
+    .slide-canvas .comp-meta { font-size: 14px !important; gap: 6px !important; line-height: 1.52; }
+    .slide-canvas .kw-tag,
+    .slide-canvas .rf-tag { font-size: 12px !important; padding: 4px 10px; }
+    .slide-canvas .kamus-lv-card { padding: 13px 18px !important; }
+    .slide-canvas .kamus-lv-card > div { font-size: 13.5px !important; }
+    .slide-canvas .kamus-lv-card li { font-size: 14px !important; line-height: 1.52; }
+    .slide-canvas .metric-box { padding: 18px 20px !important; }
+    .slide-canvas .metric-box .metric-val { font-size: 17.5px !important; }
+    .slide-canvas .metric-box .metric-lbl,
+    .slide-canvas .metric-box p { font-size: 14.5px !important; line-height: 1.52; }
+    .slide-canvas .spec-item { padding: 14px 12px !important; }
+    .slide-canvas .spec-item h5 { font-size: 14px !important; }
+    .slide-canvas .spec-item p { font-size: 13px !important; line-height: 1.45; }
+    .slide-canvas .tawakal-banner { padding: 16px 24px; gap: 16px; }
+    .slide-canvas .tawakal-chip { padding: 8px 20px; }
+    .slide-canvas .tawakal-chip strong { font-size: 17.5px; }
+    .slide-canvas .tawakal-chip small { font-size: 12.5px; }
+    .slide-canvas .case-tab { padding: 8px 15px !important; font-size: 13.5px !important; }
 
     /* Progressive Reveal / Build Animations (Spring + Active Focus Spotlight) */
     .slide-canvas .frag {
@@ -1301,30 +1423,49 @@
     }
 
     .notes-drawer {
-      background: #0F172A;
+      position: fixed;
+      left: 0; right: 0;
+      bottom: 54px;
+      z-index: 59;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
       color: #E2E8F0;
       border-top: 2px solid #38BDF8;
       padding: 15px 28px;
       max-height: 220px;
       overflow-y: auto;
       display: none;
-      flex-shrink: 0;
     }
     .notes-drawer.open { display: block; }
     .notes-drawer h6 { color: #38BDF8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
     .notes-drawer p { font-size: 13.5px; line-height: 1.65; color: #F1F5F9; max-width: 1120px; white-space: pre-line; }
 
     .pres-footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 60;
       height: 54px;
-      background: rgba(11, 37, 69, 0.96);
-      border-top: 1px solid rgba(255,255,255,0.12);
+      background: rgba(11, 37, 69, 0.92);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 -10px 30px rgba(3, 12, 28, 0.45);
       padding: 0 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       color: #CBD5E1;
       font-size: 12.5px;
-      flex-shrink: 0;
+      transform: translateY(102%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    .pres-overlay.show-bottom .pres-footer,
+    .pres-overlay.notes-open .pres-footer,
+    .pres-footer:hover {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
     }
 
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
@@ -1449,22 +1590,21 @@
         <div class="q-card" style="margin-top:22px;">
           <div class="q-header">
             <span class="q-tag">Pemanasan Kelas (Menit 02–06) • Pelayanan Publik di PST BPS</span>
-            <span style="font-size:12px; color:var(--slate-500); font-weight:600;">Pilih dulu jawaban Anda, lalu klik Tampilkan Skor</span>
+            <span style="font-size:12px; color:var(--slate-500); font-weight:600;">Klik salah satu opsi A–E — skor 1–5 &amp; pembahasan langsung muncul</span>
           </div>
           <div class="q-stem">
             Seorang mahasiswa datang ke Pelayanan Statistik Terpadu (PST) dan meminta data mikro survei yang bersifat rahasia untuk keperluan skripsinya. Sebagai pegawai Fungsional Ahli Pertama yang bertugas, tindakan Anda ...
           </div>
           <div class="opt-list" id="hookOptions"></div>
-          <div style="margin-top:16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-            <button class="btn btn-primary" onclick="toggleHookReveal()">Tampilkan Skor 1–5 & Pembahasan</button>
-            <button class="btn btn-secondary" onclick="resetHook()">Reset</button>
-            <span id="hookFeedback" style="font-size:13px; font-weight:600; color:var(--slate-600);"></span>
+          <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+            <button class="btn btn-secondary" onclick="resetHook()">Reset Pilihan</button>
+            <span id="hookFeedback" style="font-size:13px; font-weight:700; color:var(--slate-600);"></span>
           </div>
           <div class="explain-box" id="hookExplain">
-            <h5>Kenapa B (Skor 5) lebih tinggi daripada A (Skor 4)?</h5>
+            <h5 id="hookExplainTitle">Pembahasan: Kenapa B (Skor 5) lebih tinggi daripada A (Skor 4)?</h5>
             <p>
-              Pilihan <b>A (Skor 4)</b> sebenarnya tidak salah—Anda sudah menjaga kerahasiaan data sesuai UU No. 16 Tahun 1997. Namun penolakannya terasa kaku dan langsung selesai di situ.
-              Pilihan <b>B (Skor 5)</b> jauh lebih utuh: tetap menolak pemberian data rahasia dengan ramah, menjelaskan alasannya, lalu mencarikan jalan keluar yang sah berupa data agregat/publikasi atau mengarahkan ke prosedur resmi layanan data mikro.
+              <b>Opsi B (Skor 5)</b> paling utuh karena tetap menolak pemberian data rahasia dengan ramah, menjelaskan alasannya, lalu mencarikan jalan keluar yang sah berupa data agregat/publikasi atau mengarahkan ke prosedur resmi layanan data mikro.
+              Sementara <b>Opsi A (Skor 4)</b> sebenarnya sudah menjaga kerahasiaan data sesuai UU No. 16 Tahun 1997, namun penolakannya masih kaku dan langsung selesai di situ.
               <br><b>Urutan bobot:</b> B = 5, A = 4, C = 3, E = 2, D = 1.
             </p>
           </div>
@@ -1633,11 +1773,11 @@
         </div>
       </section>
 
-      <!-- 05. 4 PERTANYAAN CEK CEPAT & 5 JEBAKAN KLASIK BPS -->
+      <!-- 05. ALUR P-E-C-A-H, SARINGAN S-I-A-P & 5 JEBAKAN UMUM SJT -->
       <section id="tips-jebakan">
         <div class="sec-head">
           <span class="sec-eyebrow">05 • Pegangan Praktis di Ruang Tes</span>
-          <h3>Alur P-E-C-A-H, Saringan S-I-A-P & 5 Jebakan Klasik BPS</h3>
+          <h3>Alur P-E-C-A-H, Saringan S-I-A-P &amp; 5 Jebakan Umum Menjawab SJT</h3>
           <p>Supaya gampang diingat saat duduk di depan layar CAT, pakai alur 5 langkah <b>P-E-C-A-H</b> dan uji dua opsi terbaiknya dengan saringan <b>S-I-A-P</b>.</p>
         </div>
 
@@ -1701,41 +1841,41 @@
           </div>
         </div>
 
-        <h4 style="font-size:18px; color:var(--navy); margin-bottom:14px;">5 Jebakan Klasik yang Sering Dialami Pegawai BPS (Skor 4 vs Skor 5)</h4>
+        <h4 style="font-size:18px; color:var(--navy); margin-bottom:14px;">5 Jebakan Umum yang Sering Menurunkan Skor SJT (Skor 1–4 vs Skor 5)</h4>
         <div class="grid-2">
           <div class="trap-card">
-            <div class="trap-title">1. Refleks Lembur Saat Pekerjaan Menumpuk</div>
+            <div class="trap-title">1. Menjawab Pakai Subjektivitas / Kebiasaan Harian</div>
             <div class="trap-vs">
-              <div class="trap-4"><span class="trap-lbl">Biasanya Skor 4</span>Menambah jam kerja/lembur agar semua pemeriksaan data manual selesai tepat waktu.</div>
-              <div class="trap-5"><span class="trap-lbl">Pola Skor 5</span>Membuat cara kerja lebih efisien (validasi otomatis/script), mengujinya, lalu menjadikannya standar tim.</div>
+              <div class="trap-4"><span class="trap-lbl">Biasanya Skor 1–3</span>Memilih berdasarkan perasaan atau kebiasaan pribadi tanpa mengacu ke teori indikator Level 2–3 Permenpan 38/2017.</div>
+              <div class="trap-5"><span class="trap-lbl">Pola Skor 5</span>Patokkan pilihan pada indikator perilaku <b>Level 2 (Ahli Pertama) → Level 3 (Ahli Muda)</b> sesuai kompetensi yang diuji.</div>
             </div>
           </div>
           <div class="trap-card">
-            <div class="trap-title">2. Menolak Aturan Secara Kaku Tanpa Jalan Keluar</div>
+            <div class="trap-title">2. Terhenti di Opsi "Benar Tapi Pasif"</div>
             <div class="trap-vs">
-              <div class="trap-4"><span class="trap-lbl">Biasanya Skor 4</span>Menolak permintaan data rahasia atau angka tak representatif lalu selesai sampai di situ.</div>
-              <div class="trap-5"><span class="trap-lbl">Pola Skor 5</span>Menolak secara ramah, menjelaskan dasar aturan/metodologi, dan menawarkan alternatif data yang sah.</div>
+              <div class="trap-4"><span class="trap-lbl">Biasanya Skor 3–4</span>Sekadar patuh aturan atau menolak permintaan secara kaku tanpa jalan keluar, atau menambal beban kerja tanpa membenahi akar masalah.</div>
+              <div class="trap-5"><span class="trap-lbl">Pola Skor 5</span>Tetap tegak pada aturan sambil <b>mencarikan alternatif solusi yang sah</b> atau <b>memperbaiki metode/alur kerja</b>.</div>
             </div>
           </div>
           <div class="trap-card">
-            <div class="trap-title">3. Dikerjakan Sendiri Biar Cepat Beres</div>
+            <div class="trap-title">3. Bekerja Sendiri &amp; Lupa Membina Rekan</div>
             <div class="trap-vs">
-              <div class="trap-4"><span class="trap-lbl">Biasanya Skor 3–4</span>Mengambil alih atau memperbaiki sendiri kesalahan tabulasi rekan agar tidak lama menunggu.</div>
-              <div class="trap-5"><span class="trap-lbl">Pola Skor 5</span>Berdiskusi empat mata, menunjukkan letak kelirunya, menanyakan pemahamannya, dan membimbing perbaikan.</div>
+              <div class="trap-4"><span class="trap-lbl">Biasanya Skor 3–4</span>Mengambil alih atau memperbaiki sendiri kekeliruan rekan agar cepat selesai, tanpa memberi ruang belajar bersama.</div>
+              <div class="trap-5"><span class="trap-lbl">Pola Skor 5</span><b>Berdiskusi empat mata, memberi umpan balik objektif, membimbing perbaikan</b>, dan aktif berkoordinasi lintas fungsi.</div>
             </div>
           </div>
           <div class="trap-card">
-            <div class="trap-title">4. Langsung Melapor Atasan Tanpa Cek Fakta Dulu</div>
+            <div class="trap-title">4. Lapor Mentah-Mentah vs Bertindak Sepihak</div>
             <div class="trap-vs">
-              <div class="trap-4"><span class="trap-lbl">Biasanya Skor 3–4</span>Begitu melihat kejanggalan data atau keterlambatan fungsi lain, langsung mengadu ke pimpinan.</div>
-              <div class="trap-5"><span class="trap-lbl">Pola Skor 5</span>Memverifikasi fakta terlebih dahulu, menyiapkan langkah perbaikan/koordinasi, lalu melapor sesuai prosedur.</div>
+              <div class="trap-4"><span class="trap-lbl">Biasanya Skor 1–4</span>Langsung mengadu ke atasan tanpa cek fakta, atau sebaliknya mengubah sampel/menunda rilis sepihak tanpa persetujuan pimpinan.</div>
+              <div class="trap-5"><span class="trap-lbl">Pola Skor 5</span><b>Verifikasi fakta dulu, siapkan alternatif solusi berbasis data, lalu koordinasikan/laporkan lewat jalur resmi</b>.</div>
             </div>
           </div>
           <div class="trap-card" style="grid-column: 1 / -1;">
-            <div class="trap-title">5. Rasa Sungkan atau Kasihan pada Mitra dan Kerabat</div>
+            <div class="trap-title">5. Terkecoh Panjang Kalimat &amp; Tidak Konsisten Antar Soal</div>
             <div class="trap-vs">
-              <div class="trap-4"><span class="trap-lbl">Biasanya Skor 2–3</span>Menaikkan sedikit nilai mitra karena kasihan, atau mendahulukan kerabat di antrean PST "karena cuma sebentar".</div>
-              <div class="trap-5"><span class="trap-lbl">Pola Skor 5</span>Tetap adil mengikuti bukti kinerja dan urutan antrean, sambil menjelaskan alasannya dengan santun dan menawarkan pembinaan.</div>
+              <div class="trap-4"><span class="trap-lbl">Biasanya Skor 1–4</span>Asal memilih kalimat terpanjang yang terdengar normatif, kurang jeli membedakan kata tanya <em>"langkah awal"</em> vs <em>"penyelesaian"</em>, atau sikap berubah-ubah antar nomor.</div>
+              <div class="trap-5"><span class="trap-lbl">Pola Skor 5</span>Baca akhir soal dulu (<b>P-E-C-A-H</b>), saring dengan <b>S-I-A-P</b>, dan jaga konsistensi karakter profesional dari awal sampai akhir.</div>
             </div>
           </div>
         </div>
@@ -1820,7 +1960,7 @@
               <tr><td class="font-mono">20–36</td><td>Slide 6–9</td><td><b>Bedah 8+1 Kompetensi (Urutan Resmi 1–9)</b></td><td>4 menit per slide sesuai urutan Permenpan 38/2017: tampilkan dulu Kamus Level 1–3, lalu klik Next ke Penerapan & Contoh BPS.</td></tr>
               <tr><td class="font-mono">36–40</td><td>Slide 10</td><td><b>Baca Cepat Soal Panjang</b></td><td>Demo 4 langkah sorot kalimat soal SJT panjang agar selesai dalam 45 detik.</td></tr>
               <tr><td class="font-mono">40–44</td><td>Slide 11</td><td><b>Alur P-E-C-A-H & Saringan S-I-A-P</b></td><td>Beri jembatan keledai P-E-C-A-H & S-I-A-P untuk duel Skor 4 vs 5 + jaga konsistensi.</td></tr>
-              <tr><td class="font-mono">44–48</td><td>Slide 12</td><td><b>5 Jebakan Klasik BPS</b></td><td>Bahas refleks lembur, menolak kaku, kerja sendiri, lapor mentah, dan rasa sungkan.</td></tr>
+              <tr><td class="font-mono">44–48</td><td>Slide 12</td><td><b>5 Jebakan Umum Menjawab SJT</b></td><td>Bahas subjektivitas level, opsi benar tapi pasif, kerja sendiri, lapor mentah vs sepihak, serta bias panjang kalimat &amp; konsistensi.</td></tr>
               <tr><td class="font-mono">48–56</td><td>Slide 13–15</td><td><b>Latihan Bareng 6 Kasus</b></td><td>Mainkan 6 kasus interaktif langsung di slide (2 kasus per slide).</td></tr>
               <tr><td class="font-mono">56–60+</td><td>Slide 16–17</td><td><b>Strategi Hari-H & Q&A</b></td><td>Tips manajemen waktu CAT, tunjukkan simulasi 18 soal mandiri, lalu sesi tanya jawab.</td></tr>
             </tbody>
@@ -1894,16 +2034,16 @@
       <div class="stage-ring stage-ring-1"></div>
       <div class="stage-ring stage-ring-2"></div>
       <div class="stage-particles" aria-hidden="true">
-        <span style="left:4%;  width:10px; height:10px; background:rgba(56,189,248,0.65); --dur:10s; --del:0s;"></span>
-        <span class="p-ring" style="left:11%; width:18px; height:18px; --clr:rgba(132,204,22,0.55); --dur:14s; --del:-3s;"></span>
-        <span style="left:21%; width:8px;  height:8px;  background:rgba(251,146,60,0.65); --dur:12s; --del:-6s;"></span>
-        <span style="left:33%; width:12px; height:12px; background:rgba(56,189,248,0.45); --dur:15s; --del:-2s;"></span>
-        <span class="p-ring" style="left:46%; width:16px; height:16px; --clr:rgba(56,189,248,0.45); --dur:13s; --del:-8s;"></span>
-        <span style="left:59%; width:9px;  height:9px;  background:rgba(132,204,22,0.65); --dur:11s; --del:-4s;"></span>
-        <span style="left:72%; width:11px; height:11px; background:rgba(251,146,60,0.55); --dur:13.5s; --del:-1s;"></span>
-        <span class="p-ring" style="left:84%; width:20px; height:20px; --clr:rgba(251,146,60,0.48); --dur:16s; --del:-7s;"></span>
-        <span style="left:91%; width:10px; height:10px; background:rgba(56,189,248,0.68); --dur:9.5s; --del:-5s;"></span>
-        <span style="left:96%; width:8px;  height:8px;  background:rgba(132,204,22,0.62); --dur:12.5s; --del:-9s;"></span>
+        <span style="left:2.5%; width:11px; height:11px; background:rgba(56,189,248,0.78); --dur:9.5s; --del:0s;"></span>
+        <span class="p-ring" style="left:5.5%; width:20px; height:20px; --clr:rgba(132,204,22,0.68); --dur:13s; --del:-3s;"></span>
+        <span style="left:9%;   width:9px;  height:9px;  background:rgba(251,146,60,0.75); --dur:11.5s; --del:-6s;"></span>
+        <span style="left:16%;  width:10px; height:10px; background:rgba(56,189,248,0.55); --dur:14s; --del:-2s;"></span>
+        <span class="p-ring" style="left:36%; width:16px; height:16px; --clr:rgba(56,189,248,0.52); --dur:12.5s; --del:-8s;"></span>
+        <span style="left:62%;  width:10px; height:10px; background:rgba(132,204,22,0.7); --dur:10.5s; --del:-4s;"></span>
+        <span style="left:86%;  width:10px; height:10px; background:rgba(251,146,60,0.65); --dur:13s; --del:-1s;"></span>
+        <span class="p-ring" style="left:91%; width:22px; height:22px; --clr:rgba(251,146,60,0.62); --dur:15s; --del:-7s;"></span>
+        <span style="left:94.5%; width:11px; height:11px; background:rgba(56,189,248,0.78); --dur:9s; --del:-5s;"></span>
+        <span style="left:97.5%; width:9px;  height:9px;  background:rgba(132,204,22,0.75); --dur:12s; --del:-9s;"></span>
       </div>
       <div class="stage-wave" aria-hidden="true">
         <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
@@ -1915,7 +2055,7 @@
       </div>
       <div class="slide-canvas" id="slideCanvas" onclick="handleCanvasClick(event)"></div>
       <!-- Overlay Kamus Lengkap Permenpan 38/2017 di dalam Mode Presentasi -->
-      <div id="presKamusModal" style="display:none; position:absolute; inset:16px 28px; background:#fff; border-radius:20px; box-shadow:0 28px 70px rgba(0,0,0,0.55); z-index:40; padding:24px 28px; overflow-y:auto; max-width:1160px; margin:0 auto; border-top:6px solid var(--blue);">
+      <div id="presKamusModal" style="display:none; position:absolute; inset:12px 20px; background:#fff; border-radius:20px; box-shadow:0 28px 70px rgba(0,0,0,0.55); z-index:40; padding:26px 34px; overflow-y:auto; max-width:1420px; margin:0 auto; border-top:6px solid var(--blue);">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--slate-200);">
           <div>
             <div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:var(--blue);">Rujukan Resmi • Lampiran Permenpan RB No. 38 Tahun 2017</div>
@@ -1931,6 +2071,7 @@
       </div>
     </div>
 
+    <div class="pres-mini-hud font-mono" id="presMiniHud">01 / 17</div>
     <div class="notes-drawer" id="notesDrawer">
       <h6 id="notesHeader">Catatan Narasumber</h6>
       <p id="notesBody"></p>
@@ -2110,7 +2251,7 @@
           { k: "D", text: "Membiarkan dokumen tersebut masuk pengolahan dulu agar target daerah tidak terganggu, lalu mengevaluasi petugasnya tahun depan", s: 1 },
           { k: "E", text: "Memanggil petugas bersangkutan secara pribadi untuk menegur dengan tegas agar tidak mengulangi perbuatannya pada survei mendatang tanpa mengubah data yang sudah masuk", s: 3 }
         ],
-        reason: "Opsi A (Skor 4) terdengar sangat prosedural, tapi berhenti di pelaporan. Opsi C (Skor 5) lebih ringkas namun tuntas pada tiga sisi sekaligus: datanya diverifikasi & dicacah ulang, dilaporkan sesuai jalur, dan sistem pengecekannya diperkuat."
+        reason: "Kunci Skor 5 adalah Opsi C karena tuntas pada tiga sisi sekaligus: datanya diverifikasi dan dicacah ulang, dilaporkan sesuai jalur resmi, serta sistem pengecekannya diperkuat. Adapun Opsi A (Skor 4) sudah prosedural, namun baru berhenti pada pelaporan."
       },
       {
         id: "case2",
@@ -2125,7 +2266,7 @@
           { k: "D", text: "Merancang aturan validasi otomatis atau script sederhana, mengujinya lebih dulu, lalu mengusulkannya sebagai standar tim", s: 5 },
           { k: "E", text: "Mengajak anggota tim mengatur jadwal lembur bergilir di akhir pekan agar seluruh dokumen tetap diperiksa manual secara teliti sebelum tenggat rilis", s: 4 }
         ],
-        reason: "Opsi E (Skor 4) terkesan sangat berdedikasi karena rela lembur, namun tidak membenahi akar lambatnya proses. Opsi D (Skor 5) justru lebih padat dan tepat sasaran: memperbaiki metode kerja lewat validasi otomatis yang teruji."
+        reason: "Kunci Skor 5 adalah Opsi D karena tepat sasaran membenahi akar masalah lewat validasi otomatis yang teruji untuk standar tim. Adapun Opsi E (Skor 4) menunjukkan dedikasi tinggi lewat lembur, namun belum memperbaiki metode kerja."
       },
       {
         id: "case3",
@@ -2140,7 +2281,7 @@
           { k: "D", text: "Menunggu sampai aplikasi resmi selesai diluncurkan sambil mengerjakan tugas lain agar tidak kerja ganda", s: 1 },
           { k: "E", text: "Berkoordinasi langsung dengan fungsi terkait untuk memahami kendala mereka, menawarkan bantuan uji coba aplikasi, serta menyepakati jadwal penyelesaian bersama", s: 5 }
         ],
-        reason: "Opsi C (Skor 4) rapi secara administrasi tapi satu arah. Opsi E (Skor 5) menunjukkan kerja sama lintas fungsi yang aktif: pahami kendalanya, bantu uji coba, dan sepakati jadwal bersama."
+        reason: "Kunci Skor 5 adalah Opsi E karena menunjukkan kerja sama lintas fungsi yang aktif: memahami kendala rekan, menawarkan bantuan uji coba, dan menyepakati jadwal bersama. Adapun Opsi C (Skor 4) rapi secara administrasi, namun masih satu arah."
       },
       {
         id: "case4",
@@ -2155,7 +2296,7 @@
           { k: "D", text: "Mendengarkan kekhawatirannya, menjelaskan manfaat aplikasi baru, mendampingi berlatih, dan melibatkannya memberi masukan", s: 5 },
           { k: "E", text: "Membiarkan dulu cara kerjanya sambil fokus pada bagian sendiri dengan harapan lama-lama ia mengikuti", s: 1 }
         ],
-        reason: "Opsi B (Skor 4) benar secara aturan tetapi belum menyentuh rasa canggung rekan senior terhadap perubahan. Opsi D (Skor 5) mengelola resistensi dengan empati, pendampingan praktik, dan pelibatan."
+        reason: "Kunci Skor 5 adalah Opsi D karena mengelola resistensi rekan senior dengan empati, pendampingan praktik langsung, dan pelibatan masukan. Adapun Opsi B (Skor 4) benar secara ketentuan, tetapi belum menyentuh kendala adaptasi rekan tersebut."
       },
       {
         id: "case5",
@@ -2170,7 +2311,7 @@
           { k: "D", text: "Mengganti rumah tangga sampel di desa tersebut dengan rumah tangga di dusun terdekat agar kuota terpenuhi", s: 2 },
           { k: "E", text: "Meminta petugas tetap berangkat dengan ekstra hati-hati dan selalu memberi kabar posisi setiap jam agar kunjungan hari itu tetap bisa diupayakan", s: 3 }
         ],
-        reason: "Mengganti sampel sendiri (D = Skor 2) melanggar metodologi statistik. Opsi A (Skor 4) cukup aman, tetapi Opsi B (Skor 5) paling utuh menempatkan keselamatan di nomor satu sekaligus menata jadwal, rute alternatif, dan pelaporan."
+        reason: "Kunci Skor 5 adalah Opsi B karena menempatkan keselamatan petugas di nomor satu sekaligus menata ulang jadwal, mencari rute alternatif, dan melapor ke pimpinan. Adapun Opsi A (Skor 4) cukup aman, sedangkan mengganti sampel sendiri (Opsi D = Skor 2) melanggar metodologi statistik."
       },
       {
         id: "case6",
@@ -2185,7 +2326,7 @@
           { k: "D", text: "Datang langsung ke lokasi sesuai jadwal kantor lalu menyesuaikan sikap di tempat bila ada teguran warga", s: 3 },
           { k: "E", text: "Melewatkan sementara wilayah kampung adat tersebut sebagai non-respons demi menghindari potensi gesekan sosial", s: 2 }
         ],
-        reason: "Izin formal kepala desa (C = Skor 4) penting tapi belum tentu cukup untuk aturan adat lokal. Opsi B (Skor 5) menunjukkan kepekaan sosial kultural yang matang bersama tokoh adat dan aparat desa."
+        reason: "Kunci Skor 5 adalah Opsi B karena menunjukkan kepekaan sosial kultural yang matang dengan mempelajari adat setempat serta berkoordinasi bersama tokoh adat dan aparat desa. Adapun izin formal kepala desa saja (Opsi C = Skor 4) penting, namun belum tentu cukup untuk tata krama setempat."
       }
     ];
 
@@ -2455,7 +2596,7 @@
         render: () => renderSlideQuestion("hookSlide", "Pemanasan • Pelayanan Publik (PST BPS)",
           "Seorang mahasiswa datang ke PST dan meminta data mikro survei yang bersifat rahasia untuk keperluan skripsinya. Sebagai pegawai JF Ahli Pertama yang bertugas, Anda ...",
           HOOK_Q.options,
-          "Pilihan A (Skor 4) tidak salah—Anda sudah patuh pada UU 16/1997. Namun pilihan B mendapat Skor 5 karena selain menolak dengan ramah dan menjelaskan aturan kerahasiaan, Anda juga mencarikan alternatif data agregat/publikasi dan mengarahkan ke prosedur layanan data mikro resmi.")
+          "Opsi B (Skor 5) paling tepat karena menolak pemberian data rahasia secara ramah, menjelaskan aturan kerahasiaan, menawarkan alternatif data agregat/publikasi, serta mengarahkan ke prosedur layanan data mikro resmi. Sementara Opsi A (Skor 4) sudah patuh pada UU 16/1997, tetapi penolakannya masih kaku tanpa membantu mencarikan solusi.")
       },
       {
         dark: false,
@@ -2687,23 +2828,20 @@
       },
       {
         dark: false,
-        title: "12 • Jebakan Subjektivitas & 5 Refleks BPS (44–48 mnt)",
+        title: "12 • 5 Jebakan Umum Menjawab SJT (44–48 mnt)",
         time: "Menit 44–48 (4 menit)",
-        notes: "Tekankan di awal slide ini: jebakan paling besar sebelum masuk ke 5 refleks BPS adalah menjawab berdasarkan subjektivitas/kebiasaan pribadi tanpa tahu teori level kompetensi—sehingga merasa sudah bijak, padahal baru memilih perilaku Level 1. Setelah itu baru bedah 5 refleks khas pegawai BPS.",
+        notes: "Bahas 5 jebakan yang paling sering membuat skor SJT peserta tertahan di level bawah—dimulai dari jebakan paling krusial: menjawab pakai subjektivitas pribadi tanpa mengacu ke teori indikator Level 2–3 Permenpan 38/2017, lalu opsi 'benar tapi pasif', kerja sendiri tanpa membina, lapor mentah vs bertindak sepihak, serta terkecoh panjang kalimat & kurang konsisten antar nomor.",
         render: () => `
-          <div class="slide-kicker">Pola Pengecoh yang Sering Menjebak</div>
-          <h2 class="slide-h2">Hindari Jebakan Subjektivitas & 5 Refleks Klasik BPS</h2>
-          <div class="callout callout-amber frag" style="margin-bottom:12px; font-size:13px;">
-            <b>Jebakan #0 (Paling Sering Terjadi):</b> Mengisi SJT sesuai <em>"perasaan saya / biasanya saya begini"</em> tanpa mengacu pada <b>teori 9 kompetensi & level tujuan</b>—akibatnya tanpa sadar kita malah memilih opsi di level di bawahnya.
-          </div>
-          <table class="clean-table" style="font-size:12.8px;">
-            <thead><tr><th style="width:38px;">No</th><th style="width:195px;">Kebiasaan Refleks</th><th>Pola Skor 3–4 (Hati-hati)</th><th style="background:#15803D;">Pola Skor 5 (Sesuai Level Target)</th></tr></thead>
+          <div class="slide-kicker">Pola Pengecoh yang Sering Menurunkan Skor</div>
+          <h2 class="slide-h2">5 Jebakan Umum Saat Menjawab Soal SJT</h2>
+          <table class="clean-table" style="font-size:13.5px;">
+            <thead><tr><th style="width:42px;">No</th><th style="width:235px;">Jebakan Umum SJT</th><th>Pola Skor 1–4 (Perlu Diwaspadai)</th><th style="background:#15803D;">Pola Skor 5 (Sesuai Level 2–3)</th></tr></thead>
             <tbody>
-              <tr class="frag"><td class="font-mono">1</td><td><b>Refleks lembur</b></td><td>Tambah jam kerja untuk cek data manual.</td><td>Buat cara kerja lebih efisien (script/validasi) & uji coba.</td></tr>
-              <tr class="frag"><td class="font-mono">2</td><td><b>Menolak secara kaku</b></td><td>Menolak permintaan data rahasia lalu selesai.</td><td>Tolak ramah, jelaskan aturan, beri alternatif data yang sah.</td></tr>
-              <tr class="frag"><td class="font-mono">3</td><td><b>Dikerjakan sendiri</b></td><td>Ambil alih/perbaiki sendiri salah hitung rekan.</td><td>Diskusi empat mata, tunjukkan salahnya, bimbing perbaikan.</td></tr>
-              <tr class="frag"><td class="font-mono">4</td><td><b>Lapor mentah-mentah</b></td><td>Langsung mengadu ke pimpinan tanpa cek dulu.</td><td>Verifikasi fakta dulu, siapkan usulan solusi, lapor resmi.</td></tr>
-              <tr class="frag"><td class="font-mono">5</td><td><b>Sungkan / kasihan</b></td><td>Naikkan sedikit nilai mitra atau dahulukan kerabat.</td><td>Tetap adil pada bukti & antrean, jelaskan dengan santun.</td></tr>
+              <tr class="frag"><td class="font-mono">1</td><td><b>Menjawab pakai subjektivitas</b></td><td>Mengisi sesuai <em>"biasanya saya begini"</em> tanpa mengacu teori level—mudah jatuh ke Level 1.</td><td>Patokkan jawaban pada indikator <b>Level 2 → Level 3</b> Permenpan 38/2017 sesuai kompetensi soal.</td></tr>
+              <tr class="frag"><td class="font-mono">2</td><td><b>Berhenti di opsi "benar tapi pasif"</b></td><td>Menolak permintaan secara kaku tanpa solusi, atau sekadar menambal kerja tanpa benahi akar masalah.</td><td>Tetap taat aturan sambil beri <b>solusi alternatif yang sah</b> atau <b>perbaiki metode/alur kerja</b>.</td></tr>
+              <tr class="frag"><td class="font-mono">3</td><td><b>Kerja sendiri &amp; lupa membina</b></td><td>Mengambil alih atau memperbaiki sendiri salah rekan biar cepat beres.</td><td><b>Diskusi empat mata, beri umpan balik, bimbing perbaikan</b>, dan koordinasi lintas fungsi.</td></tr>
+              <tr class="frag"><td class="font-mono">4</td><td><b>Lapor mentah vs sepihak</b></td><td>Langsung mengadu tanpa cek fakta, atau ubah sampel / tunda rilis sepihak tanpa persetujuan.</td><td><b>Verifikasi fakta dulu, siapkan alternatif berbasis data, lalu lapor/koordinasi lewat jalur resmi</b>.</td></tr>
+              <tr class="frag"><td class="font-mono">5</td><td><b>Terkecoh panjang kalimat &amp; tidak konsisten</b></td><td>Asal pilih opsi terpanjang/normatif, salah baca <em>"langkah awal"</em> vs <em>"penyelesaian"</em>, sikap berubah-ubah.</td><td>Baca akhir soal (<b>P-E-C-A-H</b>), saring <b>S-I-A-P</b>, dan jaga konsistensi sikap di seluruh soal.</td></tr>
             </tbody>
           </table>
         `
@@ -2765,31 +2903,35 @@
         dark: true,
         title: "17 • Penutup & Tanya Jawab (58–60+ mnt)",
         time: "Menit 58–60+ (Penutup & Q&A)",
-        notes: "Rangkum 4 pesan singkat yang mudah dibawa pulang, tutup dengan pengingat penuh ketenangan 'Ikhtiar + Doa = Tawakal'—kita siapkan ikhtiar terbaik lewat belajar dan latihan, iringi dengan doa, lalu tawakal pada hasil terbaik dari Tuhan YME—kemudian buka sesi diskusi/tanya jawab.",
+        notes: "Rangkum 4 bekal kunci menghadapi assessment, lalu munculkan satu per satu dengan klik: IKHTIAR → + DOA → = TAWAKAL sebagai pengingat penutup yang menenangkan sebelum membuka sesi diskusi & tanya jawab.",
         render: () => `
           <div style="display:grid; gap:14px;">
-            <div class="slide-kicker">Rangkuman Satu Jam Pertemuan Kita</div>
-            <h2 class="slide-h2" style="margin-bottom:0;">4 Hal yang Perlu Dibawa Pulang</h2>
+            <div class="slide-kicker">Inti Sari Pertemuan Kita</div>
+            <h2 class="slide-h2" style="margin-bottom:0;">4 Bekal Kunci Menghadapi Assessment</h2>
             <div class="grid-2" style="gap:12px;">
               <div class="metric-box frag" style="padding:14px 16px;"><div class="metric-val" style="font-size:15.5px; color:#7DD3FC;">1. Jawab Sesuai Teori Level</div><p style="font-size:13px; color:#E2E8F0; margin-top:5px;">Pahami 9 kompetensi serta <b>Level 2 → Level 3</b>—jangan menjawab pakai subjektivitas pribadi agar tidak jatuh ke level bawah.</p></div>
               <div class="metric-box frag" style="padding:14px 16px;"><div class="metric-val" style="font-size:15.5px; color:#86EFAC;">2. Pakai P-E-C-A-H & S-I-A-P</div><p style="font-size:13px; color:#E2E8F0; margin-top:5px;">Saring opsi terbaik lewat <b>Solutif</b>, <b>Integritas</b>, <b>Aktif</b> berkoordinasi, dan langkah <b>Preventif</b>.</p></div>
-              <div class="metric-box frag" style="padding:14px 16px;"><div class="metric-val" style="font-size:15.5px; color:#FDBA74;">3. Sadari 5 Jebakan BPS</div><p style="font-size:13px; color:#E2E8F0; margin-top:5px;">Waspadai refleks lembur, menolak kaku, kerja sendiri, lapor tanpa cek fakta, dan rasa sungkan.</p></div>
+              <div class="metric-box frag" style="padding:14px 16px;"><div class="metric-val" style="font-size:15.5px; color:#FDBA74;">3. Hindari 5 Jebakan SJT</div><p style="font-size:13px; color:#E2E8F0; margin-top:5px;">Waspadai jawaban subjektif, opsi benar tapi pasif, kerja sendiri, lapor mentah/sepihak, dan bias panjang kalimat.</p></div>
               <div class="metric-box frag" style="padding:14px 16px;"><div class="metric-val" style="font-size:15.5px; color:#E9D5FF;">4. Latih & Biasakan</div><p style="font-size:13px; color:#E2E8F0; margin-top:5px;">Pada akhirnya, SJT hanyalah cermin kebiasaan kerja profesional kita sehari-hari di kantor dan lapangan.</p></div>
             </div>
-            <div class="tawakal-banner frag">
-              <div class="tawakal-chip">
+            <div class="tawakal-banner">
+              <div class="tawakal-chip frag">
                 <strong>IKHTIAR</strong>
                 <small>Belajar kamus &amp; rutin latihan</small>
               </div>
-              <span class="tawakal-op">+</span>
-              <div class="tawakal-chip">
-                <strong>DOA</strong>
-                <small>Mohon kemudahan &amp; ketenangan</small>
+              <div class="tawakal-step frag">
+                <span class="tawakal-op">+</span>
+                <div class="tawakal-chip">
+                  <strong>DOA</strong>
+                  <small>Mohon kemudahan &amp; ketenangan</small>
+                </div>
               </div>
-              <span class="tawakal-op">=</span>
-              <div class="tawakal-chip is-result">
-                <strong>TAWAKAL</strong>
-                <small>Berserah pada hasil terbaik</small>
+              <div class="tawakal-step frag">
+                <span class="tawakal-op">=</span>
+                <div class="tawakal-chip is-result">
+                  <strong>TAWAKAL</strong>
+                  <small>Berserah pada hasil terbaik</small>
+                </div>
               </div>
             </div>
             <div class="frag" style="text-align:center; padding-top:8px; border-top:1px solid rgba(255,255,255,0.16);">
@@ -2815,27 +2957,41 @@
           else if (o.s === 4) cls += " reveal-4";
           else cls += " reveal-low";
         }
+        const pills = (hookSelected === o.k || hookRevealed)
+          ? `<span style="margin-left:auto; display:inline-flex; gap:6px; align-items:center; flex-shrink:0;">
+              ${hookSelected === o.k ? `<span class="opt-score-pill" style="margin-left:0; background:var(--navy); color:#fff;">Pilihan Anda</span>` : ""}
+              ${hookRevealed ? `<span class="opt-score-pill sp-${o.s}" style="margin-left:0;">Skor ${o.s}</span>` : ""}
+            </span>`
+          : "";
         return `
           <button class="${cls}" onclick="selectHook('${o.k}')">
             <span class="opt-key">${o.k}</span>
             <span>${o.text}</span>
-            ${hookRevealed ? `<span class="opt-score-pill sp-${o.s}">Skor ${o.s}</span>` : ""}
+            ${pills}
           </button>
         `;
       }).join("");
       document.getElementById("hookExplain").classList.toggle("show", hookRevealed);
       const fb = document.getElementById("hookFeedback");
+      const titleEl = document.getElementById("hookExplainTitle");
+      const best = HOOK_Q.options.find(x => x.s === 5);
       if (hookRevealed && hookSelected) {
         const picked = HOOK_Q.options.find(x => x.k === hookSelected);
-        fb.textContent = `Pilihan Anda (${picked.k}) bernilai Skor ${picked.s} dari 5.`;
-      } else if (hookSelected) {
-        fb.textContent = `Anda memilih opsi ${hookSelected}. Klik tombol di samping untuk membuka skor dan alasannya.`;
+        if (picked.s === 5) {
+          fb.style.color = "var(--green)";
+          fb.textContent = `✓ Tepat Sekali! Pilihan Anda (${picked.k}) bernilai Skor 5 dari 5.`;
+          if (titleEl) titleEl.textContent = `✓ Tepat! Pilihan Anda (${picked.k}) Bernilai Skor 5`;
+        } else {
+          fb.style.color = picked.s === 4 ? "var(--amber)" : "var(--rose)";
+          fb.textContent = `• Pilihan Anda (${picked.k}) bernilai Skor ${picked.s} dari 5 — Kunci Skor 5 adalah Opsi ${best.k}.`;
+          if (titleEl) titleEl.textContent = `Pilihan Anda (${picked.k}) Bernilai Skor ${picked.s} • Kunci Skor 5: Opsi ${best.k}`;
+        }
       } else {
-        fb.textContent = "";
+        fb.style.color = "var(--slate-500)";
+        fb.textContent = "Klik salah satu opsi A–E di atas untuk langsung melihat skor 1–5 dan pembahasannya.";
       }
     }
-    function selectHook(k) { hookSelected = k; renderHook(); }
-    function toggleHookReveal() { hookRevealed = !hookRevealed; renderHook(); }
+    function selectHook(k) { hookSelected = k; hookRevealed = true; renderHook(); }
     function resetHook() { hookSelected = null; hookRevealed = false; renderHook(); }
 
     /* ============================================================
@@ -2934,6 +3090,16 @@
 
       const c = LIVE_CASES[activeLiveIdx];
       const st = liveState[activeLiveIdx];
+      const pickedObj = st.picked ? c.options.find(x => x.k === st.picked) : null;
+      const bestObj = c.options.find(x => x.s === 5);
+      let liveStatus = "";
+      if (st.revealed && pickedObj) {
+        liveStatus = pickedObj.s === 5
+          ? `<span style="font-size:13px; font-weight:700; color:var(--green);">✓ Tepat Sekali! Pilihan Anda (${pickedObj.k}) Bernilai Skor 5</span>`
+          : `<span style="font-size:13px; font-weight:700; color:${pickedObj.s === 4 ? "var(--amber)" : "var(--rose)"};">• Pilihan Anda (${pickedObj.k}) Bernilai Skor ${pickedObj.s} — Kunci Skor 5: Opsi ${bestObj.k}</span>`;
+      } else {
+        liveStatus = `<span style="font-size:13px; font-weight:600; color:var(--slate-500);">Klik salah satu opsi A–E untuk langsung menampilkan skor 1–5 &amp; pembahasan.</span>`;
+      }
       document.getElementById("liveCaseCard").innerHTML = `
         <div class="q-header">
           <span class="q-tag">${c.comp}</span>
@@ -2949,28 +3115,33 @@
               else if (o.s === 4) cls += " reveal-4";
               else cls += " reveal-low";
             }
+            const pills = (st.picked === o.k || st.revealed)
+              ? `<span style="margin-left:auto; display:inline-flex; gap:6px; align-items:center; flex-shrink:0;">
+                  ${st.picked === o.k ? `<span class="opt-score-pill" style="margin-left:0; background:var(--navy); color:#fff;">Pilihan Anda</span>` : ""}
+                  ${st.revealed ? `<span class="opt-score-pill sp-${o.s}" style="margin-left:0;">Skor ${o.s}</span>` : ""}
+                </span>`
+              : "";
             return `
               <button class="${cls}" onclick="pickLiveOption(${activeLiveIdx}, '${o.k}')">
                 <span class="opt-key">${o.k}</span>
                 <span>${o.text}</span>
-                ${st.revealed ? `<span class="opt-score-pill sp-${o.s}">Skor ${o.s}</span>` : ""}
+                ${pills}
               </button>
             `;
           }).join("")}
         </div>
-        <div style="margin-top:16px; display:flex; flex-wrap:wrap; gap:10px;">
-          <button class="btn btn-primary" onclick="toggleLiveReveal(${activeLiveIdx})">${st.revealed ? "Sembunyikan Kunci" : "Tampilkan Skor 1–5 & Pembahasan"}</button>
-          <button class="btn btn-secondary" onclick="resetLiveCase(${activeLiveIdx})">Reset Kasus</button>
+        <div style="margin-top:16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          ${st.revealed ? `<button class="btn btn-secondary" onclick="resetLiveCase(${activeLiveIdx})">Reset Kasus</button>` : ""}
+          ${liveStatus}
         </div>
         <div class="explain-box ${st.revealed ? "show" : ""}">
-          <h5>Pembahasan Skor 5 vs Skor 4</h5>
+          <h5>${pickedObj ? (pickedObj.s === 5 ? `✓ Tepat! Pilihan Anda (${pickedObj.k}) Bernilai Skor 5` : `Pilihan Anda (${pickedObj.k}) Bernilai Skor ${pickedObj.s} • Kunci Skor 5: Opsi ${bestObj.k}`) : "Pembahasan Skor 5 vs Skor 4"}</h5>
           <p>${c.reason}</p>
         </div>
       `;
     }
     function setLiveCase(i) { activeLiveIdx = i; renderLiveCases(); }
-    function pickLiveOption(i, k) { liveState[i].picked = k; renderLiveCases(); }
-    function toggleLiveReveal(i) { liveState[i].revealed = !liveState[i].revealed; renderLiveCases(); }
+    function pickLiveOption(i, k) { liveState[i].picked = k; liveState[i].revealed = true; renderLiveCases(); }
     function resetLiveCase(i) { liveState[i] = { picked: null, revealed: false }; renderLiveCases(); }
 
     /* ============================================================
@@ -2979,6 +3150,7 @@
     let simMode = "practice";
     let simIdx = 0;
     let simAnswers = Array(SIM_QUESTIONS.length).fill(null);
+    let simFinished = false;
     let examSeconds = 15 * 60;
     let examInterval = null;
 
@@ -3011,6 +3183,7 @@
     function resetSim() {
       clearInterval(examInterval);
       simIdx = 0;
+      simFinished = false;
       simAnswers = Array(SIM_QUESTIONS.length).fill(null);
       document.getElementById("simResultPanel").classList.remove("show");
       document.getElementById("simWorkspace").style.display = "grid";
@@ -3019,13 +3192,25 @@
       renderSim();
     }
 
-    function answerSim(key) { simAnswers[simIdx] = key; renderSim(); }
+    function reviewSimFromResult() {
+      document.getElementById("simResultPanel").classList.remove("show");
+      document.getElementById("simWorkspace").style.display = "grid";
+      renderSim();
+    }
+
+    function answerSim(key) {
+      if (simFinished) return;
+      simAnswers[simIdx] = key;
+      renderSim();
+    }
     function goSim(idx) { if (idx < 0 || idx >= SIM_QUESTIONS.length) return; simIdx = idx; renderSim(); }
 
     function renderSim() {
       const q = SIM_QUESTIONS[simIdx];
       const pickedKey = simAnswers[simIdx];
-      const showFeedback = (simMode === "practice" && pickedKey !== null);
+      const pickedObj = pickedKey ? q.options.find(x => x.k === pickedKey) : null;
+      const bestObj = q.options.find(x => x.s === 5);
+      const showFeedback = simFinished || (simMode === "practice" && pickedKey !== null);
 
       const answeredCount = simAnswers.filter(Boolean).length;
       document.getElementById("simProgressText").textContent = `Terjawab: ${answeredCount} / ${SIM_QUESTIONS.length}`;
@@ -3036,12 +3221,29 @@
         const opt = SIM_QUESTIONS[i].options.find(o => o.k === k);
         if (opt) runningScore += opt.s;
       });
-      document.getElementById("simCurrentScoreBadge").textContent = simMode === "practice" ? `Skor: ${runningScore}/${answeredCount * 5}` : "Ujian CAT";
+      const scoreBadgeEl = document.getElementById("simCurrentScoreBadge");
+      if (simFinished) {
+        scoreBadgeEl.textContent = `Tinjauan • ${runningScore}/${SIM_QUESTIONS.length * 5}`;
+      } else if (simMode === "practice") {
+        scoreBadgeEl.textContent = answeredCount > 0 ? `Skor: ${runningScore}/${answeredCount * 5} (${Math.round((runningScore / (answeredCount * 5)) * 100)}%)` : "Belum ada jawaban";
+      } else {
+        scoreBadgeEl.textContent = "Ujian CAT";
+      }
+
+      const modeHint = simFinished
+        ? "Mode Tinjauan Pembahasan (jawaban terkunci)"
+        : (simMode === "practice" ? "Pembahasan langsung muncul setelah memilih" : "Skor & pembahasan muncul di akhir ujian");
+
+      const explainHeader = pickedObj
+        ? (pickedObj.s === 5
+            ? `✓ Tepat! Pilihan Anda (${pickedObj.k}) Bernilai Skor 5`
+            : `Pilihan Anda (${pickedObj.k}) Bernilai Skor ${pickedObj.s} • Kunci Skor 5: Opsi ${bestObj.k}`)
+        : `Belum dijawab (Skor 0) • Kunci Skor 5: Opsi ${bestObj.k}`;
 
       document.getElementById("simQuestionBox").innerHTML = `
         <div class="q-header">
           <span class="q-tag">Soal ${simIdx + 1} / ${SIM_QUESTIONS.length} • ${q.comp}</span>
-          <span style="font-size:12px; color:var(--slate-500); font-weight:600;">${simMode === "practice" ? "Pembahasan langsung muncul" : "Skor muncul di akhir ujian"}</span>
+          <span style="font-size:12px; color:var(--slate-500); font-weight:600;">${modeHint}</span>
         </div>
         <div class="q-stem">${q.stem}</div>
         <div class="opt-list">
@@ -3053,25 +3255,34 @@
               else if (o.s === 4) cls += " reveal-4";
               else cls += " reveal-low";
             }
+            const pills = (pickedKey === o.k || showFeedback)
+              ? `<span style="margin-left:auto; display:inline-flex; gap:6px; align-items:center; flex-shrink:0;">
+                  ${pickedKey === o.k ? `<span class="opt-score-pill" style="margin-left:0; background:var(--navy); color:#fff;">Pilihan Anda</span>` : ""}
+                  ${showFeedback ? `<span class="opt-score-pill sp-${o.s}" style="margin-left:0;">Skor ${o.s}</span>` : ""}
+                </span>`
+              : "";
             return `
-              <button class="${cls}" onclick="answerSim('${o.k}')">
+              <button class="${cls}" ${simFinished ? "style='cursor:default;'" : ""} onclick="answerSim('${o.k}')">
                 <span class="opt-key">${o.k}</span>
                 <span>${o.text}</span>
-                ${showFeedback ? `<span class="opt-score-pill sp-${o.s}">Skor ${o.s}</span>` : ""}
+                ${pills}
               </button>
             `;
           }).join("")}
         </div>
         <div class="explain-box ${showFeedback ? "show" : ""}">
-          <h5>${pickedKey ? `Pilihan Anda (${pickedKey}) = Skor ${q.options.find(x => x.k === pickedKey).s}` : ""}</h5>
+          <h5>${explainHeader}</h5>
           <p>${q.explain}</p>
         </div>
-        <div style="margin-top:20px; display:flex; justify-content:space-between; gap:10px;">
+        <div style="margin-top:20px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px;">
           <button class="btn btn-secondary" onclick="goSim(${simIdx - 1})" ${simIdx === 0 ? "disabled style='opacity:.45;cursor:not-allowed;'" : ""}>← Sebelumnya</button>
-          ${simIdx === SIM_QUESTIONS.length - 1
-            ? `<button class="btn btn-success" onclick="finishSim()">Selesai & Lihat Profil Skor</button>`
-            : `<button class="btn btn-primary" onclick="goSim(${simIdx + 1})">Soal Berikutnya →</button>`
-          }
+          <div style="display:flex; gap:8px;">
+            ${simFinished ? `<button class="btn btn-outline" onclick="finishSim()">← Kembali ke Ringkasan Skor</button>` : ""}
+            ${simIdx === SIM_QUESTIONS.length - 1
+              ? (simFinished ? `<button class="btn btn-primary" onclick="resetSim()">Latihan Ulang</button>` : `<button class="btn btn-success" onclick="finishSim()">Selesai & Lihat Profil Skor</button>`)
+              : `<button class="btn btn-primary" onclick="goSim(${simIdx + 1})">Soal Berikutnya →</button>`
+            }
+          </div>
         </div>
       `;
 
@@ -3080,7 +3291,7 @@
         if (i === simIdx) cls += " current";
         const ans = simAnswers[i];
         if (ans) {
-          if (simMode === "practice") {
+          if (simMode === "practice" || simFinished) {
             const sc = item.options.find(o => o.k === ans).s;
             cls += sc === 5 ? " score-5" : (sc === 4 ? " score-4" : " score-low");
           } else cls += " answered";
@@ -3091,6 +3302,7 @@
 
     function finishSim() {
       clearInterval(examInterval);
+      simFinished = true;
       const compMap = {};
       let total = 0;
       let countAnswered = 0;
@@ -3115,7 +3327,10 @@
       else if (pct >= 76) { statusLabel = "Cukup baik — tinggal mempertajam pilihan pada beberapa kompetensi"; statusColor = "var(--blue)"; }
 
       const sortedComps = Object.entries(compMap).sort((a, b) => a[1].score - b[1].score);
-      const weakest = sortedComps.slice(0, 2).map(([name, v]) => `${name} (${v.score}/${v.max})`).join(" dan ");
+      const needsReview = sortedComps.filter(([, v]) => v.score < v.max);
+      const focusCallout = needsReview.length === 0
+        ? `<div class="callout callout-green" style="margin-bottom:20px;"><b>Luar biasa!</b> Seluruh 9 kompetensi meraih skor penuh (10/10). Pertahankan konsistensi pola pikir ini saat menghadapi tes CAT sebenarnya.</div>`
+        : `<div class="callout callout-amber" style="margin-bottom:20px;"><b>Kompetensi yang paling perlu diulang:</b> ${needsReview.slice(0, 2).map(([name, v]) => `${name} (${v.score}/${v.max})`).join(" dan ")}. Coba baca lagi indikator &amp; contoh kasus BPS-nya di Bagian 03 atau Kamus Permenpan 38/2017.</div>`;
 
       const barsHtml = Object.entries(compMap).map(([name, v]) => {
         const p = Math.round((v.score / v.max) * 100);
@@ -3133,14 +3348,17 @@
         const k = simAnswers[i];
         const picked = k ? q.options.find(o => o.k === k) : null;
         const best = q.options.find(o => o.s === 5);
+        const isPerfect = picked && picked.s === 5;
         return `
-          <div style="padding:12px 14px; border:1px solid var(--slate-200); border-radius:12px; background:${picked && picked.s === 5 ? "var(--green-soft)" : "#fff"};">
-            <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:4px; font-size:12px; font-weight:700;">
+          <div style="padding:13px 15px; border:1px solid ${isPerfect ? "var(--green-border)" : "var(--slate-200)"}; border-radius:12px; background:${isPerfect ? "var(--green-soft)" : "#fff"};">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:5px; font-size:12px; font-weight:700;">
               <span style="color:var(--blue);">#${i + 1} • ${q.comp}</span>
-              <span class="font-mono">${picked ? `Jawaban Anda: ${picked.k} (Skor ${picked.s})` : "Belum dijawab (0)"}</span>
+              <span class="font-mono" style="color:${isPerfect ? "var(--green)" : (picked && picked.s === 4 ? "var(--amber)" : "var(--rose)")};">${picked ? `Pilihan Anda: ${picked.k} (Skor ${picked.s})` : "Belum dijawab (Skor 0)"}</span>
             </div>
-            <div style="font-size:13px; font-weight:600; color:var(--navy); margin-bottom:4px;">${q.stem}</div>
-            <div style="font-size:12.5px; color:#166534;"><b>Opsi Skor 5 (${best.k}):</b> ${best.text}</div>
+            <div style="font-size:13px; font-weight:700; color:var(--navy); margin-bottom:5px;">${q.stem}</div>
+            ${picked && !isPerfect ? `<div style="font-size:12.5px; color:var(--slate-700); margin-bottom:3px;"><b>Pilihan Anda (${picked.k} • Skor ${picked.s}):</b> ${picked.text}</div>` : ""}
+            <div style="font-size:12.5px; color:#166534; margin-bottom:4px;"><b>Kunci Skor 5 (${best.k}):</b> ${best.text}</div>
+            <div style="font-size:12px; color:var(--slate-600); border-top:1px dashed var(--slate-200); padding-top:4px; margin-top:4px;"><b>Pembahasan:</b> ${q.explain}</div>
           </div>
         `;
       }).join("");
@@ -3152,20 +3370,18 @@
             <span class="sec-eyebrow">Ringkasan Hasil Simulasi</span>
             <h4 style="font-size:24px; font-weight:800; color:var(--navy);">Skor Total: ${total} / ${maxTotal} (${pct}%)</h4>
             <div style="font-size:14px; font-weight:700; color:${statusColor}; margin-top:4px;">${statusLabel}</div>
-            <div style="font-size:12.5px; color:var(--slate-500); margin-top:2px;">Terjawab: ${countAnswered} dari ${SIM_QUESTIONS.length} soal</div>
+            <div style="font-size:12.5px; color:var(--slate-500); margin-top:2px;">Terjawab: ${countAnswered} dari ${SIM_QUESTIONS.length} soal${countAnswered < SIM_QUESTIONS.length ? ` (${SIM_QUESTIONS.length - countAnswered} soal belum dijawab = 0)` : ""}</div>
           </div>
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-primary" onclick="resetSim()">Latihan Ulang</button>
-            <button class="btn btn-outline" onclick="document.getElementById('simResultPanel').classList.remove('show'); document.getElementById('simWorkspace').style.display='grid';">Kembali ke Soal</button>
+            <button class="btn btn-outline" onclick="reviewSimFromResult()">Tinjau Soal &amp; Pembahasan</button>
           </div>
         </div>
-        <div class="callout callout-amber" style="margin-bottom:20px;">
-          <b>Kompetensi yang paling perlu diulang:</b> ${weakest}. Coba baca lagi contoh kasus BPS untuk kedua kompetensi ini di Bagian 03.
-        </div>
+        ${focusCallout}
         <h5 style="font-size:15px; font-weight:800; color:var(--navy); margin-bottom:12px;">Profil Skor per 9 Kompetensi (Maks. 10 per Kompetensi)</h5>
         <div style="margin-bottom:22px;">${barsHtml}</div>
-        <details>
-          <summary style="cursor:pointer; font-weight:800; color:var(--blue); font-size:14px; margin-bottom:12px;">Buka Rekap Kunci & Jawaban Anda (18 Soal)</summary>
+        <details open>
+          <summary style="cursor:pointer; font-weight:800; color:var(--blue); font-size:14px; margin-bottom:12px;">Rekap Kunci, Pilihan Anda &amp; Pembahasan Lengkap (18 Soal)</summary>
           <div style="display:grid; gap:10px; margin-top:12px;">${reviewHtml}</div>
         </details>
       `;
@@ -3252,8 +3468,8 @@
             </div>
             <button class="btn btn-outline" style="padding:6px 12px; font-size:12px;" onclick="toggleSlideCompLevels('${slideKey}')">${st.showAll ? "Fokus Level 1–3" : "Lihat Semua Level 1–5"}</button>
           </div>
-          <p style="font-size:12.5px; color:var(--slate-600); margin-bottom:10px;"><b>Definisi Resmi:</b> ${curK.def}</p>
-          <div style="display:grid; gap:8px; max-height:330px; overflow-y:auto; padding-right:4px;">
+          <p style="font-size:14.5px; color:var(--slate-600); margin-bottom:12px; line-height:1.55;"><b>Definisi Resmi:</b> ${curK.def}</p>
+          <div style="display:grid; gap:10px; max-height:360px; overflow-y:auto; padding-right:6px;">
             ${lvs.map(item => {
               const isLv2 = item.lv === 2, isLv3 = item.lv === 3;
               const bg = isLv2 ? "var(--green-soft)" : (isLv3 ? "var(--blue-soft)" : "var(--slate-50)");
@@ -3331,10 +3547,25 @@
     function renderSlideQuestion(qid, badge, stem, options, reason) {
       if (!slideQuizState[qid]) slideQuizState[qid] = { picked: null, revealed: false };
       const st = slideQuizState[qid];
+      const pickedObj = st.picked ? options.find(x => x.k === st.picked) : null;
+      const bestObj = options.find(x => x.s === 5);
+      let statusHtml = "";
+      if (st.revealed && pickedObj) {
+        statusHtml = pickedObj.s === 5
+          ? `<span style="font-size:14px; font-weight:800; color:var(--green);">✓ Tepat Sekali! Pilihan Anda (${pickedObj.k}) Bernilai Skor 5</span>`
+          : `<span style="font-size:14px; font-weight:800; color:${pickedObj.s === 4 ? "var(--amber)" : "var(--rose)"};">• Pilihan Anda (${pickedObj.k}) Bernilai Skor ${pickedObj.s} — Kunci Skor 5: Opsi ${bestObj.k}</span>`;
+      } else {
+        statusHtml = `<span style="font-size:13.5px; font-weight:600; color:var(--slate-500);">Klik salah satu opsi A–E untuk langsung menampilkan skor 1–5 &amp; pembahasan.</span>`;
+      }
+      const explainTitle = pickedObj
+        ? (pickedObj.s === 5
+            ? `✓ Tepat! Pilihan Anda (${pickedObj.k}) Bernilai Skor 5`
+            : `Pilihan Anda (${pickedObj.k}) Bernilai Skor ${pickedObj.s} • Kunci Skor 5: Opsi ${bestObj.k}`)
+        : `Pembahasan Kunci Skor 5 (${bestObj.k}) vs Skor 4`;
       return `
         <div class="slide-kicker">${badge}</div>
-        <div style="font-size:17.5px; font-weight:800; color:var(--navy); line-height:1.48; margin-bottom:15px;">${stem}</div>
-        <div class="opt-list" style="gap:8px;">
+        <div style="font-size:20px; font-weight:800; color:var(--navy); line-height:1.48; margin-bottom:18px;">${stem}</div>
+        <div class="opt-list" style="gap:10px;">
           ${options.map(o => {
             let cls = "opt-btn";
             if (st.picked === o.k) cls += " selected";
@@ -3343,20 +3574,27 @@
               else if (o.s === 4) cls += " reveal-4";
               else cls += " reveal-low";
             }
+            const pills = (st.picked === o.k || st.revealed)
+              ? `<span style="margin-left:auto; display:inline-flex; gap:6px; align-items:center; flex-shrink:0;">
+                  ${st.picked === o.k ? `<span class="opt-score-pill" style="margin-left:0; background:var(--navy); color:#fff;">Pilihan Anda</span>` : ""}
+                  ${st.revealed ? `<span class="opt-score-pill sp-${o.s}" style="margin-left:0;">Skor ${o.s}</span>` : ""}
+                </span>`
+              : "";
             return `
               <button class="${cls}" style="padding:10px 14px; font-size:13.5px;" onclick="pickSlideQ('${qid}', '${o.k}')">
                 <span class="opt-key">${o.k}</span>
                 <span>${o.text}</span>
-                ${st.revealed ? `<span class="opt-score-pill sp-${o.s}">Skor ${o.s}</span>` : ""}
+                ${pills}
               </button>
             `;
           }).join("")}
         </div>
-        <div style="margin-top:14px; display:flex; gap:10px; align-items:center;">
-          <button class="btn btn-primary" onclick="revealSlideQ('${qid}')">${st.revealed ? "Sembunyikan Skor" : "Tampilkan Skor 1–5 & Pembahasan"}</button>
-          <button class="btn btn-secondary" onclick="resetSlideQ('${qid}')">Reset</button>
+        <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          ${st.revealed ? `<button class="btn btn-secondary" onclick="resetSlideQ('${qid}')">Reset</button>` : ""}
+          ${statusHtml}
         </div>
         <div class="explain-box ${st.revealed ? "show" : ""}" style="margin-top:12px; padding:12px 16px;">
+          <h5 style="font-size:13.5px; margin-bottom:4px;">${explainTitle}</h5>
           <p style="font-size:13px;">${reason}</p>
         </div>
       `;
@@ -3378,9 +3616,8 @@
     }
 
     function switchSlideDual(slideKey, caseIdx) { slideDualActive[slideKey] = caseIdx; renderSlide(); }
-    function pickSlideQ(qid, k) { if (!slideQuizState[qid]) slideQuizState[qid] = { picked: null, revealed: false }; slideQuizState[qid].picked = k; renderSlide(); }
-    function revealSlideQ(qid) { if (!slideQuizState[qid]) slideQuizState[qid] = { picked: null, revealed: false }; slideQuizState[qid].revealed = !slideQuizState[qid].revealed; renderSlide(); }
-    function resetSlideQ(qid) { slideQuizState[qid] = { picked: null, revealed: false }; renderSlide(); }
+    function pickSlideQ(qid, k) { slideQuizState[qid] = { picked: k, revealed: true }; renderSlide(false, ""); }
+    function resetSlideQ(qid) { slideQuizState[qid] = { picked: null, revealed: false }; renderSlide(false, ""); }
 
     function populateSlideSelect() {
       document.getElementById("slideJumpSelect").innerHTML = SLIDES.map((s, i) =>
@@ -3491,6 +3728,8 @@
       currentFragCount = (showAllOnEnter || !presAnimEnabled) ? total : 0;
       applyFragments();
       document.getElementById("slideCounter").textContent = `${String(currentSlide + 1).padStart(2, "0")} / ${SLIDES.length}`;
+      const miniHud = document.getElementById("presMiniHud");
+      if (miniHud) miniHud.textContent = `${String(currentSlide + 1).padStart(2, "0")} / ${SLIDES.length}`;
       document.getElementById("slideJumpSelect").value = String(currentSlide);
       document.getElementById("presProgressFill").style.width = `${((currentSlide + 1) / SLIDES.length) * 100}%`;
       document.getElementById("notesHeader").textContent = `Catatan Bicara Narasumber • ${s.title} • ${s.time}`;
@@ -3519,21 +3758,34 @@
       nextSlide();
     }
 
+    let presPeekTimer = null;
+    let presTopHideTimer = null;
+    let presBottomHideTimer = null;
+
     function openPresentation(idx = 0) {
       currentSlide = idx;
       resetSlideTabToStart(currentSlide);
-      document.getElementById("presOverlay").classList.add("open");
-      document.getElementById("presOverlay").setAttribute("aria-hidden", "false");
+      const ov = document.getElementById("presOverlay");
+      ov.classList.add("open", "show-top", "show-bottom");
+      ov.setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
       renderSlide(false);
+      clearTimeout(presPeekTimer);
+      presPeekTimer = setTimeout(() => {
+        ov.classList.remove("show-top", "show-bottom");
+      }, 2200);
     }
 
     function closePresentation() {
+      clearTimeout(presPeekTimer);
+      clearTimeout(presTopHideTimer);
+      clearTimeout(presBottomHideTimer);
       presKamusOpen = false;
       document.getElementById("presKamusModal").style.display = "none";
       document.getElementById("btnKamusModal").classList.remove("active-toggle");
-      document.getElementById("presOverlay").classList.remove("open");
-      document.getElementById("presOverlay").setAttribute("aria-hidden", "true");
+      const ov = document.getElementById("presOverlay");
+      ov.classList.remove("open", "show-top", "show-bottom");
+      ov.setAttribute("aria-hidden", "true");
       document.body.style.overflow = "";
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     }
@@ -3654,6 +3906,8 @@
       currentSlide = i;
       resetSlideTabToStart(currentSlide);
       renderSlide(false, dir);
+      const sel = document.getElementById("slideJumpSelect");
+      if (sel) sel.blur();
     }
 
     function toggleSpeakerNotes() {
@@ -3661,6 +3915,7 @@
       const b = document.getElementById("btnNotesToggle");
       const open = d.classList.toggle("open");
       b.classList.toggle("active-toggle", open);
+      document.getElementById("presOverlay").classList.toggle("notes-open", open);
     }
 
     function toggleFullScreen() {
@@ -3878,6 +4133,41 @@
     }
     function setKamusComp(i) { activeKamusIdx = i; renderKamus(); }
     function toggleKamusLevels() { kamusShowAll = !kamusShowAll; renderKamus(); }
+
+    /* Auto-Hide Header & Footer on Hover Near Top / Bottom Edge */
+    (function setupAutoHideBars() {
+      const ov = document.getElementById("presOverlay");
+      ov.addEventListener("mousemove", (e) => {
+        if (!ov.classList.contains("open")) return;
+        const y = e.clientY;
+        const h = window.innerHeight;
+        const topOpen = ov.classList.contains("show-top");
+        const botOpen = ov.classList.contains("show-bottom");
+
+        if (y <= (topOpen ? 72 : 38)) {
+          clearTimeout(presTopHideTimer);
+          clearTimeout(presPeekTimer);
+          ov.classList.add("show-top");
+        } else if (topOpen) {
+          clearTimeout(presTopHideTimer);
+          presTopHideTimer = setTimeout(() => ov.classList.remove("show-top"), 280);
+        }
+
+        if (y >= h - (botOpen ? 74 : 40)) {
+          clearTimeout(presBottomHideTimer);
+          clearTimeout(presPeekTimer);
+          ov.classList.add("show-bottom");
+        } else if (botOpen) {
+          clearTimeout(presBottomHideTimer);
+          presBottomHideTimer = setTimeout(() => ov.classList.remove("show-bottom"), 280);
+        }
+      });
+      ov.addEventListener("mouseleave", () => {
+        clearTimeout(presTopHideTimer);
+        clearTimeout(presBottomHideTimer);
+        ov.classList.remove("show-top", "show-bottom");
+      });
+    })();
 
     /* Cursor Spotlight Tracker inside Slide Canvas */
     document.getElementById("slideCanvas").addEventListener("mousemove", (e) => {
