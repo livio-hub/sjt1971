@@ -1248,10 +1248,10 @@
 
         <div class="filter-bar" id="clusterFilters">
           <button class="filter-btn active" data-cluster="all">Semua (9 Kompetensi)</button>
-          <button class="filter-btn" data-cluster="kl1">Integritas & Pelayanan Publik</button>
-          <button class="filter-btn" data-cluster="kl2">Kerja Sama & Komunikasi</button>
-          <button class="filter-btn" data-cluster="kl3">Pengembangan & Orientasi Hasil</button>
-          <button class="filter-btn" data-cluster="kl4">Perubahan, Keputusan & Perekat Bangsa</button>
+          <button class="filter-btn" data-cluster="kl1">1–2: Integritas & Kerja Sama</button>
+          <button class="filter-btn" data-cluster="kl2">3–4: Komunikasi & Orientasi Hasil</button>
+          <button class="filter-btn" data-cluster="kl3">5–6: Pelayanan Publik & Pengembangan</button>
+          <button class="filter-btn" data-cluster="kl4">7–9: Perubahan, Keputusan & Perekat Bangsa</button>
         </div>
 
         <div class="comp-grid" id="compGrid"></div>
@@ -1479,7 +1479,7 @@
               <tr><td class="font-mono">06–10</td><td>Slide 3</td><td><b>Cara Kerja Bobot 1–5</b></td><td>Tunjukkan 1 kasus tabulasi rekan yang dipecah jadi 5 sikap dari skor 1 sampai 5.</td></tr>
               <tr><td class="font-mono">10–16</td><td>Slide 4</td><td><b>Tangga Level 1–5 (3 Tab)</b></td><td>Bahas posisi Level 2 Ahli Pertama, bandingkan 1 kasus FASIH di Lv. 1 vs 2 vs 3, dan bahas batas wewenang.</td></tr>
               <tr><td class="font-mono">16–20</td><td>Slide 5</td><td><b>Peta 8+1 di Siklus BPS</b></td><td>Tunjukkan posisi tiap kompetensi dari persiapan, lapangan, pengolahan, hingga PST.</td></tr>
-              <tr><td class="font-mono">20–36</td><td>Slide 6–9</td><td><b>Bedah 8+1 Kompetensi</b></td><td>4 menit per slide (berpasangan) dengan contoh kerja harian BPS & kontras skor 4 vs 5.</td></tr>
+              <tr><td class="font-mono">20–36</td><td>Slide 6–9</td><td><b>Bedah 8+1 Kompetensi (Urutan Resmi 1–9)</b></td><td>4 menit per slide sesuai urutan Permenpan 38/2017: tampilkan dulu Kamus Level 1–3, lalu klik Next ke Penerapan & Contoh BPS.</td></tr>
               <tr><td class="font-mono">36–40</td><td>Slide 10</td><td><b>Baca Cepat Soal Panjang</b></td><td>Demo 4 langkah sorot kalimat soal SJT panjang agar selesai dalam 45 detik.</td></tr>
               <tr><td class="font-mono">40–44</td><td>Slide 11</td><td><b>Alur P-E-C-A-H & Saringan S-I-A-P</b></td><td>Beri jembatan keledai P-E-C-A-H & S-I-A-P untuk duel Skor 4 vs 5 + jaga konsistensi.</td></tr>
               <tr><td class="font-mono">44–48</td><td>Slide 12</td><td><b>5 Jebakan Klasik BPS</b></td><td>Bahas refleks lembur, menolak kaku, kerja sendiri, lapor mentah, dan rasa sungkan.</td></tr>
@@ -1629,7 +1629,7 @@
        ============================================================ */
     const COMPETENCIES = [
       {
-        id: "integritas", cluster: "kl1", clusterLabel: "Integritas & Layanan",
+        id: "integritas", cluster: "kl1", clusterLabel: "Permenpan #1 • Manajerial",
         name: "1. Integritas",
         lv2: "Mengingatkan dan mengajak rekan kerja bertindak sesuai nilai, norma, dan etika organisasi.",
         lv3: "Memastikan anggota tim bertindak etis, memberi apresiasi/teguran, dan memantau penerapannya.",
@@ -1639,18 +1639,8 @@
         redflag: "Melunak karena kasihan atau sungkan"
       },
       {
-        id: "pelayanan", cluster: "kl1", clusterLabel: "Integritas & Layanan",
-        name: "2. Pelayanan Publik",
-        lv2: "Melayani secara objektif, transparan, adil, tidak diskriminatif, dan proaktif membantu kebutuhan pengguna.",
-        lv3: "Memanfaatkan kekuatan tim dan memperbaiki standar atau SOP pelayanan di lingkup unit kerja.",
-        asesor: "Yang dicari asesor: adil tanpa pilih kasih (meski kerabat atau pejabat), taat kerahasiaan data, tapi tetap ramah mencarikan jalan keluar yang sah.",
-        bps: "Kerabat ikut antrean PST seperti pengguna lain, tolak data mikro rahasia sambil tawarkan agregat/prosedur resmi, beri alternatif saat RSE kecamatan tinggi.",
-        keywords: ["Adil tanpa pilih kasih", "Patuh UU 16/1997", "Solusi alternatif sah", "Perbaiki alur PST"],
-        redflag: "Menolak kaku tanpa solusi"
-      },
-      {
-        id: "kerjasama", cluster: "kl2", clusterLabel: "Kolaborasi & Komunikasi",
-        name: "3. Kerja Sama",
+        id: "kerjasama", cluster: "kl1", clusterLabel: "Permenpan #2 • Manajerial",
+        name: "2. Kerja Sama",
         lv2: "Menumbuhkan tim kerja yang partisipatif, mau berbagi informasi, dan saling membantu menuntaskan tugas.",
         lv3: "Memetakan kekuatan tim, menghargai masukan anggota, dan membangun kerja sama lintas fungsi/OPD.",
         asesor: "Yang dicari asesor: tidak menjadi pemain tunggal. Aktif menghubungi fungsi lain saat ada hambatan, terbuka pada ide rekan junior, dan berbagi file kerja.",
@@ -1659,8 +1649,8 @@
         redflag: "Kerjakan sendiri biar cepat beres"
       },
       {
-        id: "komunikasi", cluster: "kl2", clusterLabel: "Kolaborasi & Komunikasi",
-        name: "4. Komunikasi",
+        id: "komunikasi", cluster: "kl2", clusterLabel: "Permenpan #3 • Manajerial",
+        name: "3. Komunikasi",
         lv2: "Aktif berkomunikasi lisan dan tertulis, mendengarkan dengan baik, dan menyusun laporan/surat yang jelas.",
         lv3: "Menyampaikan informasi sensitif secara asertif dan menyederhanakan topik statistik yang rumit.",
         asesor: "Yang dicari asesor: tidak penuh istilah teknis yang bikin bingung, menyesuaikan sajian dengan pembaca, dan selalu memastikan lawan bicara benar-benar paham.",
@@ -1669,18 +1659,8 @@
         redflag: "Kirim tabel mentah tanpa narasi"
       },
       {
-        id: "pengembangan", cluster: "kl3", clusterLabel: "Pengembangan & Hasil",
-        name: "5. Pengembangan Diri & Orang Lain",
-        lv2: "Proaktif meningkatkan kemampuan diri sendiri serta memberi contoh dan penjelasan cara kerja kepada rekan.",
-        lv3: "Memberi tugas menantang sebagai sarana belajar, mendampingi, dan memberi umpan balik objektif.",
-        asesor: "Yang dicari asesor: mau belajar tanpa menunggu disuruh, membagikan ilmunya ke tim, dan saat rekan salah diajak diskusi empat mata—bukan ditegur di depan rapat.",
-        bps: "Menyusun rencana belajar spasial/R/Python secara mandiri lalu berbagi ke tim; membimbing rekan baru yang salah tabulasi secara pribadi.",
-        keywords: ["Belajar mandiri", "Berbagi ke tim", "Umpan balik pribadi", "Bimbing perbaikan"],
-        redflag: "Belajar hanya kalau ditugaskan / ambil alih tugas"
-      },
-      {
-        id: "hasil", cluster: "kl3", clusterLabel: "Pengembangan & Hasil",
-        name: "6. Orientasi pada Hasil",
+        id: "hasil", cluster: "kl2", clusterLabel: "Permenpan #4 • Manajerial",
+        name: "4. Orientasi pada Hasil",
         lv2: "Berupaya melampaui standar hasil pribadi dan mencari metode alternatif yang lebih efisien.",
         lv3: "Menetapkan target menantang, memantau progres berkala, dan membakukan cara kerja yang lebih efisien.",
         asesor: "Yang dicari asesor: kerja cerdas, bukan cuma lembur. Berani membuat perbaikan cara kerja dan tetap menjaga mutu data meski waktu masih tersisa.",
@@ -1689,7 +1669,27 @@
         redflag: "Kurangi pemeriksaan agar cepat selesai"
       },
       {
-        id: "perubahan", cluster: "kl4", clusterLabel: "Perubahan, Keputusan & Soskul",
+        id: "pelayanan", cluster: "kl3", clusterLabel: "Permenpan #5 • Manajerial",
+        name: "5. Pelayanan Publik",
+        lv2: "Melayani secara objektif, transparan, adil, tidak diskriminatif, dan proaktif membantu kebutuhan pengguna.",
+        lv3: "Memanfaatkan kekuatan tim dan memperbaiki standar atau SOP pelayanan di lingkup unit kerja.",
+        asesor: "Yang dicari asesor: adil tanpa pilih kasih (meski kerabat atau pejabat), taat kerahasiaan data, tapi tetap ramah mencarikan jalan keluar yang sah.",
+        bps: "Kerabat ikut antrean PST seperti pengguna lain, tolak data mikro rahasia sambil tawarkan agregat/prosedur resmi, beri alternatif saat RSE kecamatan tinggi.",
+        keywords: ["Adil tanpa pilih kasih", "Patuh UU 16/1997", "Solusi alternatif sah", "Perbaiki alur PST"],
+        redflag: "Menolak kaku tanpa solusi"
+      },
+      {
+        id: "pengembangan", cluster: "kl3", clusterLabel: "Permenpan #6 • Manajerial",
+        name: "6. Pengembangan Diri & Orang Lain",
+        lv2: "Proaktif meningkatkan kemampuan diri sendiri serta memberi contoh dan penjelasan cara kerja kepada rekan.",
+        lv3: "Memberi tugas menantang sebagai sarana belajar, mendampingi, dan memberi umpan balik objektif.",
+        asesor: "Yang dicari asesor: mau belajar tanpa menunggu disuruh, membagikan ilmunya ke tim, dan saat rekan salah diajak diskusi empat mata—bukan ditegur di depan rapat.",
+        bps: "Menyusun rencana belajar spasial/R/Python secara mandiri lalu berbagi ke tim; membimbing rekan baru yang salah tabulasi secara pribadi.",
+        keywords: ["Belajar mandiri", "Berbagi ke tim", "Umpan balik pribadi", "Bimbing perbaikan"],
+        redflag: "Belajar hanya kalau ditugaskan / ambil alih tugas"
+      },
+      {
+        id: "perubahan", cluster: "kl4", clusterLabel: "Permenpan #7 • Manajerial",
         name: "7. Mengelola Perubahan",
         lv2: "Cepat dan proaktif menyesuaikan diri dengan metode, aplikasi, atau jadwal baru tanpa mengeluh.",
         lv3: "Membantu rekan/mitra melewati perubahan, menata ulang prioritas, dan menyikapi penolakan secara bijak.",
@@ -1699,7 +1699,7 @@
         redflag: "Mengeluh di grup / memaksa tanpa pendampingan"
       },
       {
-        id: "keputusan", cluster: "kl4", clusterLabel: "Perubahan, Keputusan & Soskul",
+        id: "keputusan", cluster: "kl4", clusterLabel: "Permenpan #8 • Manajerial",
         name: "8. Pengambilan Keputusan",
         lv2: "Menganalisis masalah secara cermat berbasis informasi dan mempertimbangkan dampaknya sebelum bertindak.",
         lv3: "Membandingkan beberapa alternatif secara sistematis, menimbang risiko, dan bertanggung jawab penuh.",
@@ -1709,13 +1709,13 @@
         redflag: "Ganti sampel sembarangan / lempar tanggung jawab"
       },
       {
-        id: "perekat", cluster: "kl4", clusterLabel: "Sosial Kultural (Paket CAT)",
+        id: "perekat", cluster: "kl4", clusterLabel: "Permenpan #9 • Sosial Kultural",
         name: "9. Perekat Bangsa",
         lv2: "Aktif mengembangkan sikap saling menghargai perbedaan, toleransi, dan menjaga kebersamaan tim.",
         lv3: "Memetakan kondisi sosial budaya lokal, bersikap inklusif, dan menjadi penengah yang netral saat konflik.",
-        asesor: "Yang dicari asesor: peka pada adat dan bahasa daerah sebelum turun lapangan, tidak memihak saat ada gesekan warga, dan menghentikan candaan SARA dengan santun.",
-        bps: "Koordinasi tokoh adat sebelum mencacah di kampung adat, memasangkan mitra luar daerah dengan pendamping lokal, memfasilitasi dialog soal isu bantuan.",
-        keywords: ["Hargai adat lokal", "Pendamping bahasa", "Penengah yang netral", "Tim yang inklusif"],
+        asesor: "Yang dicari asesor: peka pada norma dan bahasa daerah sebelum turun lapangan, tidak memihak saat ada gesekan warga, dan menghentikan candaan SARA dengan santun.",
+        bps: "Koordinasi tokoh masyarakat sebelum pencacahan, memasangkan mitra luar daerah dengan pendamping lokal, memfasilitasi dialog soal isu bantuan.",
+        keywords: ["Hargai norma lokal", "Pendamping bahasa", "Penengah yang netral", "Tim yang inklusif"],
         redflag: "Memaksa masuk atas nama tugas negara"
       }
     ];
@@ -2243,31 +2243,31 @@
       },
       {
         dark: false,
-        title: "06 • Bedah: Integritas & Pelayanan Publik (20–24 mnt)",
+        title: "06 • Bedah #1–#2: Integritas & Kerja Sama (20–24 mnt)",
         time: "Menit 20–24 (4 menit)",
-        notes: "Bahas pasangan pertama secara membumi. Di tab pertama tampil kartu lengkap versi BPS (sama seperti di halaman utama); klik tab 'Kamus Resmi Permenpan 38/2017' kalau ingin menunjukkan bunyi indikator resmi 1.1–5.3 secara langsung kepada peserta.",
-        render: () => renderSlideCompGroup("6", ["integritas", "pelayanan"], [0, 4], "Integritas & Pelayanan Publik di Lingkungan BPS", "Bedah Kompetensi 1 & 2 dari 9 • Lampiran Permenpan RB No. 38 Tahun 2017")
+        notes: "Sesuai urutan resmi Permenpan RB No. 38/2017: mulai dari #1 Integritas dan #2 Kerja Sama. Alur paparan otomatis: lihat dulu Kamus Resmi 38/2017 (1. Integritas → 2. Kerja Sama) agar peserta paham indikator Level 1–3, lalu tekan Next untuk masuk ke Penerapan & Contoh BPS.",
+        render: () => renderSlideCompGroup("6", ["integritas", "kerjasama"], [0, 1], "1. Integritas & 2. Kerja Sama", "Bedah Kompetensi #1 & #2 • Urutan Resmi Permenpan RB No. 38 Tahun 2017")
       },
       {
         dark: false,
-        title: "07 • Bedah: Kerja Sama & Komunikasi (24–28 mnt)",
+        title: "07 • Bedah #3–#4: Komunikasi & Orientasi Hasil (24–28 mnt)",
         time: "Menit 24–28 (4 menit)",
-        notes: "Di Kerja Sama, ingatkan kebiasaan teman-teman yang pintar teknis: sering merasa lebih cepat dikerjakan sendiri. Di Komunikasi, tekankan menyesuaikan format untuk pembaca dan selalu mengecek pemahaman lawan bicara. Klik tab 'Kamus Resmi Permenpan 38/2017' untuk membandingkan indikator Level 1, 2, dan 3 secara resmi.",
-        render: () => renderSlideCompGroup("7", ["kerjasama", "komunikasi"], [1, 2], "Kerja Sama & Komunikasi dalam Tim BPS", "Bedah Kompetensi 3 & 4 dari 9 • Lampiran Permenpan RB No. 38 Tahun 2017")
+        notes: "Lanjut urutan resmi #3 Komunikasi dan #4 Orientasi pada Hasil. Pahami dulu indikator Level 2 vs Level 3 di Kamus 38/2017 (komunikasi 2 arah vs menyederhanakan hal rumit/sensitif; melampaui standar pribadi & cari metode alternatif vs bangun metode efisien tim), lalu tekan Next ke Penerapan BPS.",
+        render: () => renderSlideCompGroup("7", ["komunikasi", "hasil"], [2, 3], "3. Komunikasi & 4. Orientasi pada Hasil", "Bedah Kompetensi #3 & #4 • Urutan Resmi Permenpan RB No. 38 Tahun 2017")
       },
       {
         dark: false,
-        title: "08 • Bedah: Pengembangan & Orientasi Hasil (28–32 mnt)",
+        title: "08 • Bedah #5–#6: Pelayanan Publik & Pengembangan (28–32 mnt)",
         time: "Menit 28–32 (4 menit)",
-        notes: "Di Pengembangan Diri, sorot beda Level 1 (pengembangan diri) vs Level 2 (memberi contoh & membantu rekan) vs Level 3 (umpan balik & tugas menantang). Di Orientasi Hasil, sorot beda lembur vs membuat validasi otomatis. Gunakan tab Kamus Resmi bila peserta ingin melihat bunyi indikator 2.1–3.3.",
-        render: () => renderSlideCompGroup("8", ["pengembangan", "hasil"], [5, 3], "Pengembangan Diri/Orang Lain & Orientasi pada Hasil", "Bedah Kompetensi 5 & 6 dari 9 • Lampiran Permenpan RB No. 38 Tahun 2017")
+        notes: "Urutan resmi #5 Pelayanan Publik dan #6 Pengembangan Diri & Orang Lain. Lihat dulu indikator resminya (Lv 2 menjelaskan objektif & tanggap kebutuhan; Lv 2 memberi contoh & bantu sistem baru vs Lv 3 umpan balik objektif & tugas menantang), lalu tekan Next ke Penerapan BPS.",
+        render: () => renderSlideCompGroup("8", ["pelayanan", "pengembangan"], [4, 5], "5. Pelayanan Publik & 6. Pengembangan Diri/Orang Lain", "Bedah Kompetensi #5 & #6 • Urutan Resmi Permenpan RB No. 38 Tahun 2017")
       },
       {
         dark: false,
-        title: "09 • Bedah: Perubahan, Keputusan & Perekat Bangsa (32–36 mnt)",
+        title: "09 • Bedah #7–#9: Perubahan, Keputusan & Perekat Bangsa (32–36 mnt)",
         time: "Menit 32–36 (4 menit)",
-        notes: "Lengkapi 3 kompetensi terakhir. Gunakan tab 'Kamus Resmi Permenpan 38/2017' di atas untuk melihat indikator lengkap Level 1–5 untuk Mengelola Perubahan, Pengambilan Keputusan, dan Perekat Bangsa.",
-        render: () => renderSlideCompGroup("9", ["perubahan", "keputusan", "perekat"], [6, 7, 8], "Mengelola Perubahan, Keputusan & Perekat Bangsa", "Bedah Kompetensi 7, 8 & 9 (Soskul) • Lampiran Permenpan RB No. 38 Tahun 2017")
+        notes: "Lengkapi tiga kompetensi terakhir sesuai urutan resmi Permenpan 38/2017: #7 Mengelola Perubahan, #8 Pengambilan Keputusan, dan #9 Perekat Bangsa (Sosial Kultural). Tekan Next untuk menyusuri Kamus 7 → 8 → 9 lalu masuk ke kartu Penerapan BPS.",
+        render: () => renderSlideCompGroup("9", ["perubahan", "keputusan", "perekat"], [6, 7, 8], "7. Perubahan, 8. Keputusan & 9. Perekat Bangsa", "Bedah Kompetensi #7, #8 & #9 (Soskul) • Urutan Resmi Permenpan RB No. 38 Tahun 2017")
       },
       {
         dark: false,
@@ -2812,9 +2812,15 @@
     let presKamusShowAll = false;
 
     function setSlideCompMode(slideKey, mode) {
-      if (!slideCompState[slideKey]) slideCompState[slideKey] = { mode: "bps", kIdx: 0, showAll: false };
+      const meta = Object.values(SLIDE_COMP_META).find(m => m.key === slideKey);
+      const defK = meta ? meta.kamus[0] : 0;
+      if (!slideCompState[slideKey]) slideCompState[slideKey] = { mode: mode, kIdx: defK, showAll: false };
       slideCompState[slideKey].mode = mode;
-      renderSlide();
+      renderSlide(mode === "kamus");
+      if (mode === "bps" && presAnimEnabled) {
+        const total = document.getElementById("slideCanvas").querySelectorAll(".frag").length;
+        if (total > 0) { currentFragCount = 1; applyFragments(); }
+      }
     }
     function setSlideCompKamus(slideKey, kIdx) {
       if (!slideCompState[slideKey]) slideCompState[slideKey] = { mode: "kamus", kIdx: kIdx, showAll: false };
@@ -2822,13 +2828,15 @@
       renderSlide(true);
     }
     function toggleSlideCompLevels(slideKey) {
-      if (!slideCompState[slideKey]) slideCompState[slideKey] = { mode: "kamus", kIdx: 0, showAll: false };
+      const meta = Object.values(SLIDE_COMP_META).find(m => m.key === slideKey);
+      const defK = meta ? meta.kamus[0] : 0;
+      if (!slideCompState[slideKey]) slideCompState[slideKey] = { mode: "kamus", kIdx: defK, showAll: false };
       slideCompState[slideKey].showAll = !slideCompState[slideKey].showAll;
       renderSlide(true);
     }
 
     function renderSlideCompGroup(slideKey, compIds, kamusIndices, title, kicker) {
-      if (!slideCompState[slideKey]) slideCompState[slideKey] = { mode: "bps", kIdx: kamusIndices[0], showAll: false };
+      if (!slideCompState[slideKey]) slideCompState[slideKey] = { mode: "kamus", kIdx: kamusIndices[0], showAll: false };
       const st = slideCompState[slideKey];
       const gridCls = compIds.length === 3 ? "grid-3" : "grid-2";
 
@@ -2893,8 +2901,8 @@
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
           <h2 class="slide-h2" style="margin-bottom:0; font-size:clamp(20px,2.3vw,27px);">${title}</h2>
           <div class="slide-subtabs" style="margin-bottom:0;">
-            <button class="slide-subtab ${st.mode === "bps" ? "active" : ""}" onclick="setSlideCompMode('${slideKey}', 'bps')">Bedah & Contoh BPS</button>
-            <button class="slide-subtab ${st.mode === "kamus" ? "active" : ""}" onclick="setSlideCompMode('${slideKey}', 'kamus')">Kamus Permenpan 38/2017 (1.1–5.3)</button>
+            <button class="slide-subtab ${st.mode === "kamus" ? "active" : ""}" onclick="setSlideCompMode('${slideKey}', 'kamus')">1. Kamus Permenpan 38/2017</button>
+            <button class="slide-subtab ${st.mode === "bps" ? "active" : ""}" onclick="setSlideCompMode('${slideKey}', 'bps')">2. Penerapan & Contoh BPS</button>
           </div>
         </div>
         ${contentHtml}
@@ -3008,9 +3016,9 @@
     let currentFragCount = 0;
 
     const SLIDE_COMP_META = {
-      5: { key: "6", kamus: [0, 4] },
-      6: { key: "7", kamus: [1, 2] },
-      7: { key: "8", kamus: [5, 3] },
+      5: { key: "6", kamus: [0, 1] },
+      6: { key: "7", kamus: [2, 3] },
+      7: { key: "8", kamus: [4, 5] },
       8: { key: "9", kamus: [6, 7, 8] }
     };
     const SLIDE_DUAL_META = {
@@ -3024,7 +3032,7 @@
       else if (idx === 9) slide10Step = 1;
       else if (SLIDE_COMP_META[idx]) {
         const m = SLIDE_COMP_META[idx];
-        slideCompState[m.key] = { mode: "bps", kIdx: m.kamus[0], showAll: false };
+        slideCompState[m.key] = { mode: "kamus", kIdx: m.kamus[0], showAll: false };
       } else if (SLIDE_DUAL_META[idx]) {
         const m = SLIDE_DUAL_META[idx];
         slideDualActive[m.key] = m.a;
@@ -3036,7 +3044,7 @@
       else if (idx === 9) slide10Step = 4;
       else if (SLIDE_COMP_META[idx]) {
         const m = SLIDE_COMP_META[idx];
-        slideCompState[m.key] = { mode: "kamus", kIdx: m.kamus[m.kamus.length - 1], showAll: false };
+        slideCompState[m.key] = { mode: "bps", kIdx: m.kamus[m.kamus.length - 1], showAll: false };
       } else if (SLIDE_DUAL_META[idx]) {
         const m = SLIDE_DUAL_META[idx];
         slideDualActive[m.key] = m.b;
@@ -3048,10 +3056,12 @@
       if (currentSlide === 9 && slide10Step < 4) return `Lanjut Langkah ${slide10Step + 1} / 4`;
       if (SLIDE_COMP_META[currentSlide]) {
         const m = SLIDE_COMP_META[currentSlide];
-        const st = slideCompState[m.key] || { mode: "bps", kIdx: m.kamus[0] };
-        if (st.mode === "bps") return "Lanjut ke Kamus 38/2017";
-        const pos = m.kamus.indexOf(st.kIdx);
-        if (pos < m.kamus.length - 1) return `Kamus Berikutnya (${pos + 2}/${m.kamus.length})`;
+        const st = slideCompState[m.key] || { mode: "kamus", kIdx: m.kamus[0] };
+        if (st.mode === "kamus") {
+          const pos = m.kamus.indexOf(st.kIdx);
+          if (pos < m.kamus.length - 1) return `Kamus #${KAMUS_PERMENPAN[m.kamus[pos + 1]].no} (${pos + 2}/${m.kamus.length})`;
+          return "Lanjut ke Penerapan BPS";
+        }
       }
       if (SLIDE_DUAL_META[currentSlide]) {
         const m = SLIDE_DUAL_META[currentSlide];
@@ -3169,18 +3179,21 @@
       }
       if (SLIDE_COMP_META[currentSlide]) {
         const m = SLIDE_COMP_META[currentSlide];
-        if (!slideCompState[m.key]) slideCompState[m.key] = { mode: "bps", kIdx: m.kamus[0], showAll: false };
+        if (!slideCompState[m.key]) slideCompState[m.key] = { mode: "kamus", kIdx: m.kamus[0], showAll: false };
         const st = slideCompState[m.key];
-        if (st.mode === "bps") {
-          st.mode = "kamus";
-          st.kIdx = m.kamus[0];
-          renderSlide(true);
-          return;
-        }
-        const pos = m.kamus.indexOf(st.kIdx);
-        if (pos < m.kamus.length - 1) {
-          st.kIdx = m.kamus[pos + 1];
-          renderSlide(true);
+        if (st.mode === "kamus") {
+          const pos = m.kamus.indexOf(st.kIdx);
+          if (pos < m.kamus.length - 1) {
+            st.kIdx = m.kamus[pos + 1];
+            renderSlide(true);
+            return;
+          }
+          st.mode = "bps";
+          renderSlide(false);
+          if (presAnimEnabled) {
+            const total = document.getElementById("slideCanvas").querySelectorAll(".frag").length;
+            if (total > 0) { currentFragCount = 1; applyFragments(); }
+          }
           return;
         }
       }
@@ -3207,7 +3220,9 @@
 
     function prevSlide() {
       // 1. Mundurkan fragmen di tab aktif dulu
-      if (presAnimEnabled && currentFragCount > 0) {
+      const inCompBps = SLIDE_COMP_META[currentSlide] && slideCompState[SLIDE_COMP_META[currentSlide].key]?.mode === "bps";
+      const minFrag = inCompBps ? 1 : 0;
+      if (presAnimEnabled && currentFragCount > minFrag) {
         currentFragCount--;
         applyFragments();
         return;
@@ -3221,6 +3236,12 @@
       if (SLIDE_COMP_META[currentSlide]) {
         const m = SLIDE_COMP_META[currentSlide];
         const st = slideCompState[m.key];
+        if (st && st.mode === "bps") {
+          st.mode = "kamus";
+          st.kIdx = m.kamus[m.kamus.length - 1];
+          renderSlide(true);
+          return;
+        }
         if (st && st.mode === "kamus") {
           const pos = m.kamus.indexOf(st.kIdx);
           if (pos > 0) {
@@ -3228,9 +3249,6 @@
             renderSlide(true);
             return;
           }
-          st.mode = "bps";
-          renderSlide(true);
-          return;
         }
       }
       if (currentSlide === 9 && slide10Step > 1) {
