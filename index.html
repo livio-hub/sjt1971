@@ -806,45 +806,340 @@
       position: absolute;
       top: 0; left: 0; right: 0;
       height: 6px;
-      background: linear-gradient(90deg, #0077C8, #38BDF8, #65A30D, #84CC16, #F97316, #0077C8);
-      background-size: 220% 100%;
-      animation: ribbonFlow 9s linear infinite;
+      background: linear-gradient(90deg, #0077C8, #38BDF8, #65A30D, #84CC16, #F97316, #38BDF8, #0077C8);
+      background-size: 240% 100%;
+      animation: ribbonFlow 5.5s linear infinite;
       z-index: 3;
     }
     .slide-canvas::after {
       content: '';
       position: absolute;
-      width: 360px; height: 360px;
+      width: 380px; height: 380px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(0, 119, 200, 0.08) 0%, transparent 70%);
-      bottom: -140px; right: -100px;
+      background: radial-gradient(circle, rgba(0, 119, 200, 0.11) 0%, rgba(132, 204, 22, 0.05) 50%, transparent 72%);
+      bottom: -145px; right: -105px;
       pointer-events: none;
       z-index: 0;
+      animation: orbFloatB 10s ease-in-out infinite alternate;
     }
     .slide-canvas.dark-slide::after {
-      width: 460px; height: 460px;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(132, 204, 22, 0.08) 45%, transparent 72%);
+      width: 480px; height: 480px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.25) 0%, rgba(132, 204, 22, 0.1) 45%, transparent 72%);
       top: -140px; right: -100px;
       bottom: auto;
-      animation: orbFloatA 12s ease-in-out infinite alternate;
+      animation: orbFloatA 9s ease-in-out infinite alternate;
     }
     .slide-canvas > * { position: relative; z-index: 2; }
 
-    /* Subtle Dimensional Card Lift Inside Slides */
+    /* Continuous Ambient Motion on Stage (Particles, Rings, BPS Data Wave) */
+    .stage-ring {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .stage-ring-1 {
+      width: 440px; height: 440px;
+      top: -150px; left: -120px;
+      border: 1.5px dashed rgba(56, 189, 248, 0.28);
+      animation: spinSlow 32s linear infinite;
+    }
+    .stage-ring-2 {
+      width: 340px; height: 340px;
+      bottom: -130px; right: -80px;
+      border: 1.5px dashed rgba(132, 204, 22, 0.26);
+      animation: spinReverse 26s linear infinite;
+    }
+    .stage-particles {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .stage-particles span {
+      position: absolute;
+      bottom: -30px;
+      border-radius: 50%;
+      opacity: 0;
+      animation: particleRise var(--dur, 11s) linear infinite;
+      animation-delay: var(--del, 0s);
+    }
+    .stage-particles span.p-ring {
+      background: transparent !important;
+      border: 2px solid var(--clr, rgba(56, 189, 248, 0.55));
+    }
+    .stage-wave {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 110px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.42;
+      overflow: hidden;
+    }
+    .stage-wave svg {
+      width: 200%;
+      height: 100%;
+      display: block;
+      animation: waveSlide 14s linear infinite;
+    }
+    .stage-wave svg.wave-back {
+      position: absolute;
+      inset: 0;
+      opacity: 0.55;
+      animation: waveSlideReverse 20s linear infinite;
+    }
+
+    /* Live Animated BPS Mini Stat-Bars Inside Every Slide Corner */
+    .slide-live-bars {
+      position: absolute !important;
+      top: 18px;
+      right: 22px;
+      display: flex;
+      align-items: flex-end;
+      gap: 3.5px;
+      height: 22px;
+      pointer-events: none;
+      z-index: 4 !important;
+      opacity: 0.78;
+    }
+    .slide-live-bars i {
+      display: block;
+      width: 4px;
+      border-radius: 99px;
+      transform-origin: bottom center;
+      animation: statBarBounce 1.8s ease-in-out infinite;
+    }
+    .slide-live-bars i:nth-child(1) { height: 10px; background: #0077C8; animation-delay: 0s; }
+    .slide-live-bars i:nth-child(2) { height: 18px; background: #38BDF8; animation-delay: 0.22s; }
+    .slide-live-bars i:nth-child(3) { height: 14px; background: #65A30D; animation-delay: 0.44s; }
+    .slide-live-bars i:nth-child(4) { height: 21px; background: #84CC16; animation-delay: 0.66s; }
+    .slide-live-bars i:nth-child(5) { height: 13px; background: #F97316; animation-delay: 0.88s; }
+    .dark-slide .slide-live-bars { opacity: 0.92; }
+
+    /* Closing Slide Formula Banner: Ikhtiar + Doa = Tawakal */
+    .tawakal-banner {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(110deg, rgba(14, 165, 233, 0.2), rgba(132, 204, 22, 0.16), rgba(249, 115, 22, 0.2));
+      border: 1.5px solid rgba(125, 211, 252, 0.42);
+      border-radius: 16px;
+      padding: 13px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      animation: softGlowPulse 3.6s ease-in-out infinite alternate;
+    }
+    .tawakal-banner::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0;
+      left: -60%;
+      width: 45%;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+      transform: skewX(-20deg);
+      animation: shimmerSweep 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .tawakal-chip {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 16px;
+      border-radius: 12px;
+      background: rgba(7, 25, 49, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(4px);
+    }
+    .tawakal-chip strong {
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #fff;
+    }
+    .tawakal-chip small {
+      font-size: 11px;
+      color: #CBD5E1;
+      margin-top: 1px;
+    }
+    .tawakal-chip.is-result {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.34), rgba(56, 189, 248, 0.28));
+      border-color: rgba(253, 186, 116, 0.72);
+    }
+    .tawakal-chip.is-result strong { color: #FEF08A; }
+    .tawakal-op {
+      font-size: 20px;
+      font-weight: 800;
+      color: #7DD3FC;
+      line-height: 1;
+    }
+
+    /* Pause all continuous motion cleanly when Animasi: OFF */
+    .pres-overlay.anim-paused *,
+    .pres-overlay.anim-paused *::before,
+    .pres-overlay.anim-paused *::after {
+      animation-play-state: paused !important;
+    }
+    .pres-overlay.anim-paused .slide-cursor-glow { opacity: 0 !important; }
+
+    /* Interactive Cursor Spotlight Following Mouse Inside Slide */
+    .slide-cursor-glow {
+      position: absolute !important;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1 !important;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(0, 119, 200, 0.085), transparent 68%);
+    }
+    .slide-canvas:hover .slide-cursor-glow { opacity: 1; }
+    .slide-canvas.dark-slide .slide-cursor-glow {
+      background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.17), rgba(132, 204, 22, 0.05) 42%, transparent 70%);
+    }
+
+    /* Rich Hover Micro-Animations: Cards, Boxes, Kamus Levels & Callouts */
     .slide-canvas .card,
     .slide-canvas .cycle-card,
     .slide-canvas .pecah-card,
     .slide-canvas .comp-card,
     .slide-canvas .spec-item,
-    .slide-canvas .metric-box {
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, border-color 0.26s ease, opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    .slide-canvas .metric-box,
+    .slide-canvas .callout,
+    .kamus-lv-card,
+    .comp-card,
+    .cycle-card,
+    .pecah-card {
+      transition: transform 0.26s cubic-bezier(0.22, 1.15, 0.36, 1), box-shadow 0.26s ease, border-color 0.26s ease, background-color 0.26s ease, opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .slide-canvas .card:hover,
     .slide-canvas .cycle-card:hover,
     .slide-canvas .pecah-card:hover,
-    .slide-canvas .comp-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 26px -6px rgba(11, 37, 69, 0.12);
+    .slide-canvas .comp-card:hover,
+    .slide-canvas .spec-item:hover,
+    .slide-canvas .callout:hover,
+    .kamus-lv-card:hover,
+    .comp-card:hover,
+    .cycle-card:hover,
+    .pecah-card:hover {
+      transform: translateY(-4px) scale(1.01);
+      box-shadow: 0 14px 30px -8px rgba(0, 119, 200, 0.22), 0 0 0 1.5px rgba(0, 119, 200, 0.24);
+      border-color: rgba(0, 119, 200, 0.45);
+    }
+    .slide-canvas .metric-box:hover {
+      transform: translateY(-5px) scale(1.018);
+      border-color: rgba(125, 211, 252, 0.72);
+      background: rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.34), 0 0 22px rgba(56, 189, 248, 0.25);
+    }
+
+    /* Hover Spotlight for Text, Bullets, Bold Keywords & Table Rows Inside Slides */
+    .slide-canvas ul li,
+    .slide-canvas ol li {
+      border-radius: 8px;
+      padding: 3px 8px 3px 6px;
+      margin-left: -6px;
+      transition: transform 0.22s cubic-bezier(0.22, 1.15, 0.36, 1), background-color 0.22s ease, box-shadow 0.22s ease, color 0.2s ease;
+    }
+    .slide-canvas ul li:hover,
+    .slide-canvas ol li:hover {
+      transform: translateX(7px);
+      background: rgba(0, 119, 200, 0.085);
+      box-shadow: inset 3px 0 0 var(--blue);
+      color: var(--navy);
+    }
+    .slide-canvas.dark-slide ul li:hover,
+    .slide-canvas.dark-slide ol li:hover {
+      background: rgba(56, 189, 248, 0.16);
+      box-shadow: inset 3px 0 0 #38BDF8;
+      color: #fff;
+    }
+
+    .slide-canvas p b,
+    .slide-canvas p strong,
+    .slide-canvas li b,
+    .slide-canvas li strong,
+    .slide-canvas .callout b,
+    .slide-canvas .callout strong,
+    .slide-canvas .comp-meta strong {
+      border-radius: 5px;
+      padding: 0 3px;
+      margin: 0 -2px;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .slide-canvas p b:hover,
+    .slide-canvas p strong:hover,
+    .slide-canvas li b:hover,
+    .slide-canvas li strong:hover,
+    .slide-canvas .callout b:hover,
+    .slide-canvas .callout strong:hover,
+    .slide-canvas .comp-meta strong:hover {
+      background: rgba(0, 119, 200, 0.14);
+      color: var(--navy);
+      box-shadow: 0 2px 0 rgba(0, 119, 200, 0.45);
+    }
+    .slide-canvas.dark-slide p b:hover,
+    .slide-canvas.dark-slide p strong:hover,
+    .slide-canvas.dark-slide li b:hover,
+    .slide-canvas.dark-slide li strong:hover {
+      background: rgba(56, 189, 248, 0.24);
+      color: #FEF08A;
+      box-shadow: 0 2px 0 rgba(254, 240, 138, 0.6);
+    }
+
+    .slide-canvas tbody tr,
+    .clean-table tbody tr {
+      transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .slide-canvas tbody tr:hover td,
+    .clean-table tbody tr:hover td {
+      background: rgba(0, 119, 200, 0.085) !important;
+    }
+    .slide-canvas tbody tr:hover td:first-child,
+    .clean-table tbody tr:hover td:first-child {
+      box-shadow: inset 4px 0 0 var(--blue);
+    }
+
+    /* Interactive Hover Pop on Tags, Pills, Buttons & Formula Chips */
+    .kw-tag, .rf-tag, .comp-cluster, .q-tag, .hero-pill {
+      transition: transform 0.22s cubic-bezier(0.22, 1.3, 0.36, 1), box-shadow 0.22s ease, filter 0.2s ease;
+    }
+    .kw-tag:hover, .rf-tag:hover, .comp-cluster:hover, .q-tag:hover, .hero-pill:hover {
+      transform: translateY(-2px) scale(1.06);
+      box-shadow: 0 6px 14px rgba(11, 37, 69, 0.14);
+    }
+    .tawakal-chip {
+      transition: transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease, background-color 0.25s ease;
+      cursor: default;
+    }
+    .tawakal-chip:hover {
+      transform: translateY(-5px) scale(1.07);
+      border-color: rgba(125, 211, 252, 0.9);
+      box-shadow: 0 12px 26px rgba(56, 189, 248, 0.34);
+    }
+    .tawakal-chip.is-result:hover {
+      border-color: #FEF08A;
+      box-shadow: 0 12px 28px rgba(251, 146, 60, 0.42);
+    }
+    .tawakal-op {
+      transition: transform 0.25s ease, color 0.25s ease;
+    }
+    .tawakal-banner:hover .tawakal-op {
+      transform: scale(1.22);
+      color: #FEF08A;
+    }
+    .slide-canvas .opt-btn {
+      transition: transform 0.2s cubic-bezier(0.22, 1.15, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .slide-canvas .opt-btn:hover {
+      transform: translateX(5px);
+      box-shadow: 0 6px 16px rgba(0, 119, 200, 0.12);
+    }
+    .slide-canvas .opt-btn:hover .opt-key {
+      transform: scale(1.12);
+      transition: transform 0.2s ease;
     }
 
     .slide-kicker {
@@ -854,7 +1149,11 @@
       letter-spacing: 0.08em;
       color: var(--blue);
       margin-bottom: 6px;
+      display: inline-block;
+      width: fit-content;
+      transition: letter-spacing 0.25s ease, color 0.25s ease;
     }
+    .slide-kicker:hover { letter-spacing: 0.12em; }
     .dark-slide .slide-kicker { color: #7DD3FC; }
     .slide-h2 {
       font-size: clamp(22px, 2.6vw, 31px);
@@ -862,7 +1161,22 @@
       color: var(--navy);
       line-height: 1.22;
       margin-bottom: 16px;
+      position: relative;
+      display: inline-block;
+      width: fit-content;
+      transition: color 0.25s ease, transform 0.25s ease;
     }
+    .slide-h2::after {
+      content: '';
+      position: absolute;
+      left: 0; bottom: -4px;
+      width: 0;
+      height: 3px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #0077C8, #84CC16, #F97316);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide-h2:hover::after { width: 100%; }
     .dark-slide .slide-h2 { color: #fff; }
     .slide-lead { font-size: 14.5px; color: var(--slate-600); margin-top: -10px; margin-bottom: 16px; }
     .dark-slide .slide-lead { color: #CBD5E1; }
@@ -879,9 +1193,9 @@
       color: var(--slate-700);
       cursor: pointer;
       font-family: inherit;
-      transition: all 0.18s ease;
+      transition: transform 0.2s cubic-bezier(0.22, 1.2, 0.36, 1), border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     }
-    .slide-subtab:hover { border-color: var(--blue); color: var(--blue); }
+    .slide-subtab:hover { border-color: var(--blue); color: var(--blue); transform: translateY(-2px); box-shadow: 0 5px 12px rgba(0, 119, 200, 0.14); }
     .slide-subtab.active { background: var(--navy); color: #fff; border-color: var(--navy); box-shadow: 0 4px 12px rgba(11, 37, 69, 0.22); }
 
     /* Progressive Reveal / Build Animations (Spring + Active Focus Spotlight) */
@@ -950,12 +1264,36 @@
     @keyframes orbFloatA { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(45px, 35px) scale(1.12); } }
     @keyframes orbFloatB { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-40px, -30px) scale(1.1); } }
     @keyframes orbFloatC { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-25px, 40px) scale(1.08); } }
-    @keyframes ribbonFlow { 0% { background-position: 0% 50%; } 100% { background-position: 220% 50%; } }
+    @keyframes ribbonFlow { 0% { background-position: 0% 50%; } 100% { background-position: 240% 50%; } }
     @keyframes darkGradientDrift { 0% { background-position: 0% 30%; } 100% { background-position: 100% 70%; } }
     @keyframes slideFromRight { 0% { opacity: 0; transform: translateX(36px) scale(0.985); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
     @keyframes slideFromLeft  { 0% { opacity: 0; transform: translateX(-36px) scale(0.985); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
     @keyframes tabFade        { 0% { opacity: 0.65; transform: translateY(6px); } 100% { opacity: 1; transform: translateY(0); } }
     @keyframes pulseDot       { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.75); } }
+    @keyframes spinSlow       { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes spinReverse    { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
+    @keyframes particleRise   {
+      0%   { transform: translateY(0) translateX(0) scale(0.7); opacity: 0; }
+      15%  { opacity: 0.72; }
+      50%  { transform: translateY(-48vh) translateX(22px) scale(1.05); opacity: 0.55; }
+      85%  { opacity: 0.3; }
+      100% { transform: translateY(-96vh) translateX(-16px) scale(0.85); opacity: 0; }
+    }
+    @keyframes waveSlide        { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    @keyframes waveSlideReverse { 0% { transform: translateX(-50%); } 100% { transform: translateX(0); } }
+    @keyframes statBarBounce    {
+      0%, 100% { transform: scaleY(0.45); opacity: 0.72; }
+      50%      { transform: scaleY(1.08); opacity: 1; }
+    }
+    @keyframes shimmerSweep     {
+      0%   { left: -60%; }
+      55%  { left: 130%; }
+      100% { left: 130%; }
+    }
+    @keyframes softGlowPulse    {
+      0%   { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.16), 0 10px 26px rgba(0, 0, 0, 0.22); }
+      100% { box-shadow: 0 0 24px 2px rgba(56, 189, 248, 0.34), 0 12px 30px rgba(0, 0, 0, 0.28); }
+    }
     .frag-hint.done {
       background: rgba(74, 222, 128, 0.16);
       color: #86EFAC;
@@ -1553,6 +1891,28 @@
       <div class="stage-orb stage-orb-1"></div>
       <div class="stage-orb stage-orb-2"></div>
       <div class="stage-orb stage-orb-3"></div>
+      <div class="stage-ring stage-ring-1"></div>
+      <div class="stage-ring stage-ring-2"></div>
+      <div class="stage-particles" aria-hidden="true">
+        <span style="left:4%;  width:10px; height:10px; background:rgba(56,189,248,0.65); --dur:10s; --del:0s;"></span>
+        <span class="p-ring" style="left:11%; width:18px; height:18px; --clr:rgba(132,204,22,0.55); --dur:14s; --del:-3s;"></span>
+        <span style="left:21%; width:8px;  height:8px;  background:rgba(251,146,60,0.65); --dur:12s; --del:-6s;"></span>
+        <span style="left:33%; width:12px; height:12px; background:rgba(56,189,248,0.45); --dur:15s; --del:-2s;"></span>
+        <span class="p-ring" style="left:46%; width:16px; height:16px; --clr:rgba(56,189,248,0.45); --dur:13s; --del:-8s;"></span>
+        <span style="left:59%; width:9px;  height:9px;  background:rgba(132,204,22,0.65); --dur:11s; --del:-4s;"></span>
+        <span style="left:72%; width:11px; height:11px; background:rgba(251,146,60,0.55); --dur:13.5s; --del:-1s;"></span>
+        <span class="p-ring" style="left:84%; width:20px; height:20px; --clr:rgba(251,146,60,0.48); --dur:16s; --del:-7s;"></span>
+        <span style="left:91%; width:10px; height:10px; background:rgba(56,189,248,0.68); --dur:9.5s; --del:-5s;"></span>
+        <span style="left:96%; width:8px;  height:8px;  background:rgba(132,204,22,0.62); --dur:12.5s; --del:-9s;"></span>
+      </div>
+      <div class="stage-wave" aria-hidden="true">
+        <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+          <path d="M0,65 C150,110 450,20 600,65 C750,110 1050,20 1200,65 L1200,120 L0,120 Z" fill="rgba(56,189,248,0.22)"/>
+        </svg>
+        <svg class="wave-back" viewBox="0 0 1200 120" preserveAspectRatio="none">
+          <path d="M0,76 C180,26 420,112 600,76 C780,26 1020,112 1200,76 L1200,120 L0,120 Z" fill="rgba(132,204,22,0.16)"/>
+        </svg>
+      </div>
       <div class="slide-canvas" id="slideCanvas" onclick="handleCanvasClick(event)"></div>
       <!-- Overlay Kamus Lengkap Permenpan 38/2017 di dalam Mode Presentasi -->
       <div id="presKamusModal" style="display:none; position:absolute; inset:16px 28px; background:#fff; border-radius:20px; box-shadow:0 28px 70px rgba(0,0,0,0.55); z-index:40; padding:24px 28px; overflow-y:auto; max-width:1160px; margin:0 auto; border-top:6px solid var(--blue);">
@@ -2405,20 +2765,36 @@
         dark: true,
         title: "17 • Penutup & Tanya Jawab (58–60+ mnt)",
         time: "Menit 58–60+ (Penutup & Q&A)",
-        notes: "Rangkum 4 pesan singkat yang mudah dibawa pulang, ucapkan terima kasih, dan buka sesi diskusi/tanya jawab bersama peserta.",
+        notes: "Rangkum 4 pesan singkat yang mudah dibawa pulang, tutup dengan pengingat penuh ketenangan 'Ikhtiar + Doa = Tawakal'—kita siapkan ikhtiar terbaik lewat belajar dan latihan, iringi dengan doa, lalu tawakal pada hasil terbaik dari Tuhan YME—kemudian buka sesi diskusi/tanya jawab.",
         render: () => `
-          <div style="display:grid; gap:18px;">
+          <div style="display:grid; gap:14px;">
             <div class="slide-kicker">Rangkuman Satu Jam Pertemuan Kita</div>
             <h2 class="slide-h2" style="margin-bottom:0;">4 Hal yang Perlu Dibawa Pulang</h2>
-            <div class="grid-2" style="gap:14px;">
-              <div class="metric-box frag" style="padding:16px;"><div class="metric-val" style="font-size:16px; color:#7DD3FC;">1. Jawab Sesuai Teori Level</div><p style="font-size:13.5px; color:#E2E8F0; margin-top:6px;">Pahami 9 kompetensi serta <b>Level 2 → Level 3</b>—jangan menjawab pakai subjektivitas pribadi agar tidak jatuh ke level bawah.</p></div>
-              <div class="metric-box frag" style="padding:16px;"><div class="metric-val" style="font-size:16px; color:#86EFAC;">2. Pakai P-E-C-A-H & S-I-A-P</div><p style="font-size:13.5px; color:#E2E8F0; margin-top:6px;">Saring opsi terbaik lewat <b>Solutif</b>, <b>Integritas</b>, <b>Aktif</b> berkoordinasi, dan langkah <b>Preventif</b>.</p></div>
-              <div class="metric-box frag" style="padding:16px;"><div class="metric-val" style="font-size:16px; color:#FDBA74;">3. Sadari 5 Jebakan BPS</div><p style="font-size:13.5px; color:#E2E8F0; margin-top:6px;">Waspadai refleks lembur, menolak kaku, kerja sendiri, lapor tanpa cek fakta, dan rasa sungkan.</p></div>
-              <div class="metric-box frag" style="padding:16px;"><div class="metric-val" style="font-size:16px; color:#E9D5FF;">4. Latih & Biasakan</div><p style="font-size:13.5px; color:#E2E8F0; margin-top:6px;">Pada akhirnya, SJT hanyalah cermin kebiasaan kerja profesional kita sehari-hari di kantor dan lapangan.</p></div>
+            <div class="grid-2" style="gap:12px;">
+              <div class="metric-box frag" style="padding:14px 16px;"><div class="metric-val" style="font-size:15.5px; color:#7DD3FC;">1. Jawab Sesuai Teori Level</div><p style="font-size:13px; color:#E2E8F0; margin-top:5px;">Pahami 9 kompetensi serta <b>Level 2 → Level 3</b>—jangan menjawab pakai subjektivitas pribadi agar tidak jatuh ke level bawah.</p></div>
+              <div class="metric-box frag" style="padding:14px 16px;"><div class="metric-val" style="font-size:15.5px; color:#86EFAC;">2. Pakai P-E-C-A-H & S-I-A-P</div><p style="font-size:13px; color:#E2E8F0; margin-top:5px;">Saring opsi terbaik lewat <b>Solutif</b>, <b>Integritas</b>, <b>Aktif</b> berkoordinasi, dan langkah <b>Preventif</b>.</p></div>
+              <div class="metric-box frag" style="padding:14px 16px;"><div class="metric-val" style="font-size:15.5px; color:#FDBA74;">3. Sadari 5 Jebakan BPS</div><p style="font-size:13px; color:#E2E8F0; margin-top:5px;">Waspadai refleks lembur, menolak kaku, kerja sendiri, lapor tanpa cek fakta, dan rasa sungkan.</p></div>
+              <div class="metric-box frag" style="padding:14px 16px;"><div class="metric-val" style="font-size:15.5px; color:#E9D5FF;">4. Latih & Biasakan</div><p style="font-size:13px; color:#E2E8F0; margin-top:5px;">Pada akhirnya, SJT hanyalah cermin kebiasaan kerja profesional kita sehari-hari di kantor dan lapangan.</p></div>
             </div>
-            <div class="frag" style="text-align:center; padding-top:10px; border-top:1px solid rgba(255,255,255,0.16);">
-              <div style="font-size:21px; font-weight:800; color:#fff;">Terima Kasih — Mari Berdiskusi & Tanya Jawab</div>
-              <div style="font-size:13px; color:#CBD5E1; margin-top:4px;">Rujukan: Permenpan RB No. 38/2017 • Kepmenpan RB SKJ.5/2024 • PerBKN No. 4/2024 (CACT) • SE Kepala BKN No. 6/2026 (ProASN) • UU No. 16/1997</div>
+            <div class="tawakal-banner frag">
+              <div class="tawakal-chip">
+                <strong>IKHTIAR</strong>
+                <small>Belajar kamus &amp; rutin latihan</small>
+              </div>
+              <span class="tawakal-op">+</span>
+              <div class="tawakal-chip">
+                <strong>DOA</strong>
+                <small>Mohon kemudahan &amp; ketenangan</small>
+              </div>
+              <span class="tawakal-op">=</span>
+              <div class="tawakal-chip is-result">
+                <strong>TAWAKAL</strong>
+                <small>Berserah pada hasil terbaik</small>
+              </div>
+            </div>
+            <div class="frag" style="text-align:center; padding-top:8px; border-top:1px solid rgba(255,255,255,0.16);">
+              <div style="font-size:20px; font-weight:800; color:#fff;">Terima Kasih — Mari Berdiskusi &amp; Tanya Jawab</div>
+              <div style="font-size:12.5px; color:#CBD5E1; margin-top:3px;">Rujukan: Permenpan RB No. 38/2017 • Kepmenpan RB SKJ.5/2024 • PerBKN No. 4/2024 (CACT) • SE Kepala BKN No. 6/2026 (ProASN) • UU No. 16/1997</div>
             </div>
           </div>
         `
@@ -2884,7 +3260,7 @@
               const bd = isLv2 ? "var(--green-border)" : (isLv3 ? "var(--blue-border)" : "var(--slate-200)");
               const bdg = isLv2 ? " ★ STANDAR AHLI PERTAMA" : (isLv3 ? " ▲ TARGET AHLI MUDA" : "");
               return `
-                <div style="background:${bg}; border:1.5px solid ${bd}; border-radius:11px; padding:10px 14px;">
+                <div class="kamus-lv-card" style="background:${bg}; border:1.5px solid ${bd}; border-radius:11px; padding:10px 14px;">
                   <div style="font-size:11.5px; font-weight:800; color:${isLv2 ? "var(--green)" : "var(--blue)"};">LEVEL ${item.lv}${bdg} — <span style="color:var(--navy);">${item.title}</span></div>
                   <ul style="padding-left:16px; font-size:12px; color:var(--slate-700); margin-top:4px; display:grid; gap:2px;">
                     ${item.ind.map(x => `<li>${x}</li>`).join("")}
@@ -2933,7 +3309,7 @@
             const bd = isLv2 ? "var(--green-border)" : (isLv3 ? "var(--blue-border)" : "var(--slate-200)");
             const bdg = isLv2 ? " ★ STANDAR JF AHLI PERTAMA" : (isLv3 ? " ▲ TARGET NAIK JENJANG AHLI MUDA" : "");
             return `
-              <div style="background:${bg}; border:1.5px solid ${bd}; border-radius:12px; padding:12px 16px;">
+              <div class="kamus-lv-card" style="background:${bg}; border:1.5px solid ${bd}; border-radius:12px; padding:12px 16px;">
                 <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; margin-bottom:4px;">
                   <span class="font-mono" style="font-size:11.5px; font-weight:800; color:${isLv2 ? "var(--green)" : "var(--blue)"};">LEVEL ${item.lv}${bdg}</span>
                   <span style="font-size:11.5px; color:var(--slate-600);">Inti: ${item.ringkas}</span>
@@ -3110,7 +3486,7 @@
       canvas.className = "slide-canvas" + (s.dark ? " dark-slide" : "");
       void canvas.offsetWidth; // trigger fresh CSS transition animation
       if (presAnimEnabled && transDir) canvas.classList.add("trans-" + transDir);
-      canvas.innerHTML = s.render();
+      canvas.innerHTML = '<div class="slide-cursor-glow" aria-hidden="true"></div>' + s.render() + '<div class="slide-live-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>';
       const total = canvas.querySelectorAll(".frag").length;
       currentFragCount = (showAllOnEnter || !presAnimEnabled) ? total : 0;
       applyFragments();
@@ -3133,6 +3509,7 @@
       const btn = document.getElementById("btnAnimToggle");
       btn.textContent = presAnimEnabled ? "Animasi: ON" : "Animasi: OFF";
       btn.classList.toggle("active-toggle", presAnimEnabled);
+      document.getElementById("presOverlay").classList.toggle("anim-paused", !presAnimEnabled);
       if (!presAnimEnabled) revealAllFragments();
       else renderSlide(false);
     }
@@ -3484,7 +3861,7 @@
             const bd = isLv2 ? "var(--green-border)" : (isLv3 ? "var(--blue-border)" : "var(--slate-200)");
             const badge = isLv2 ? " ★ STANDAR JF AHLI PERTAMA" : (isLv3 ? " ▲ TARGET NAIK JENJANG AHLI MUDA" : "");
             return `
-              <div style="background:${bg}; border:1.5px solid ${bd}; border-radius:14px; padding:16px 18px;">
+              <div class="kamus-lv-card" style="background:${bg}; border:1.5px solid ${bd}; border-radius:14px; padding:16px 18px;">
                 <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:6px;">
                   <span class="font-mono" style="font-size:12px; font-weight:800; color:${isLv2 ? "var(--green)" : "var(--blue)"};">LEVEL ${item.lv}${badge}</span>
                   <span style="font-size:12px; font-weight:600; color:var(--slate-600);">Inti: ${item.ringkas}</span>
@@ -3501,6 +3878,14 @@
     }
     function setKamusComp(i) { activeKamusIdx = i; renderKamus(); }
     function toggleKamusLevels() { kamusShowAll = !kamusShowAll; renderKamus(); }
+
+    /* Cursor Spotlight Tracker inside Slide Canvas */
+    document.getElementById("slideCanvas").addEventListener("mousemove", (e) => {
+      if (!presAnimEnabled) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      e.currentTarget.style.setProperty("--mx", (e.clientX - rect.left) + "px");
+      e.currentTarget.style.setProperty("--my", (e.clientY - rect.top) + "px");
+    });
 
     /* Init */
     renderHook();
