@@ -801,11 +801,21 @@
     .slide-canvas tr.frag {
       transform: translateX(-14px);
     }
+    .slide-canvas tr.frag td {
+      opacity: 0;
+      border-bottom-color: transparent;
+      transition: opacity 0.35s ease, border-bottom-color 0.35s ease;
+    }
     .slide-canvas .frag.shown,
     .slide-canvas.no-anim .frag {
       opacity: 1;
       transform: none;
       pointer-events: auto;
+    }
+    .slide-canvas tr.frag.shown td,
+    .slide-canvas.no-anim tr.frag td {
+      opacity: 1;
+      border-bottom-color: var(--slate-200);
     }
     .slide-canvas.has-more { cursor: pointer; }
     .slide-canvas.has-more button,
@@ -2740,7 +2750,7 @@
               const bd = isLv2 ? "var(--green-border)" : (isLv3 ? "var(--blue-border)" : "var(--slate-200)");
               const bdg = isLv2 ? " ★ STANDAR AHLI PERTAMA" : (isLv3 ? " ▲ TARGET AHLI MUDA" : "");
               return `
-                <div class="frag" style="background:${bg}; border:1.5px solid ${bd}; border-radius:11px; padding:10px 14px;">
+                <div style="background:${bg}; border:1.5px solid ${bd}; border-radius:11px; padding:10px 14px;">
                   <div style="font-size:11.5px; font-weight:800; color:${isLv2 ? "var(--green)" : "var(--blue)"};">LEVEL ${item.lv}${bdg} — <span style="color:var(--navy);">${item.title}</span></div>
                   <ul style="padding-left:16px; font-size:12px; color:var(--slate-700); margin-top:4px; display:grid; gap:2px;">
                     ${item.ind.map(x => `<li>${x}</li>`).join("")}
@@ -2871,6 +2881,59 @@
     let presAnimEnabled = true;
     let currentFragCount = 0;
 
+    const SLIDE_COMP_META = {
+      5: { key: "6", kamus: [0, 4] },
+      6: { key: "7", kamus: [1, 2] },
+      7: { key: "8", kamus: [5, 3] },
+      8: { key: "9", kamus: [6, 7, 8] }
+    };
+    const SLIDE_DUAL_META = {
+      12: { key: "13", a: 0, b: 1 },
+      13: { key: "14", a: 2, b: 3 },
+      14: { key: "15", a: 4, b: 5 }
+    };
+
+    function resetSlideTabToStart(idx) {
+      if (idx === 3) slide4Tab = 0;
+      else if (idx === 9) slide10Step = 1;
+      else if (SLIDE_COMP_META[idx]) {
+        const m = SLIDE_COMP_META[idx];
+        slideCompState[m.key] = { mode: "bps", kIdx: m.kamus[0], showAll: false };
+      } else if (SLIDE_DUAL_META[idx]) {
+        const m = SLIDE_DUAL_META[idx];
+        slideDualActive[m.key] = m.a;
+      }
+    }
+
+    function setSlideTabToEnd(idx) {
+      if (idx === 3) slide4Tab = 2;
+      else if (idx === 9) slide10Step = 4;
+      else if (SLIDE_COMP_META[idx]) {
+        const m = SLIDE_COMP_META[idx];
+        slideCompState[m.key] = { mode: "kamus", kIdx: m.kamus[m.kamus.length - 1], showAll: false };
+      } else if (SLIDE_DUAL_META[idx]) {
+        const m = SLIDE_DUAL_META[idx];
+        slideDualActive[m.key] = m.b;
+      }
+    }
+
+    function getNextTabLabel() {
+      if (currentSlide === 3 && slide4Tab < 2) return `Lanjut ke Tab ${slide4Tab + 2} / 3`;
+      if (currentSlide === 9 && slide10Step < 4) return `Lanjut Langkah ${slide10Step + 1} / 4`;
+      if (SLIDE_COMP_META[currentSlide]) {
+        const m = SLIDE_COMP_META[currentSlide];
+        const st = slideCompState[m.key] || { mode: "bps", kIdx: m.kamus[0] };
+        if (st.mode === "bps") return "Lanjut ke Kamus 38/2017";
+        const pos = m.kamus.indexOf(st.kIdx);
+        if (pos < m.kamus.length - 1) return `Kamus Berikutnya (${pos + 2}/${m.kamus.length})`;
+      }
+      if (SLIDE_DUAL_META[currentSlide]) {
+        const m = SLIDE_DUAL_META[currentSlide];
+        if (slideDualActive[m.key] !== m.b) return "Lanjut ke Kasus Berikutnya";
+      }
+      return null;
+    }
+
     function applyFragments() {
       const canvas = document.getElementById("slideCanvas");
       canvas.classList.toggle("no-anim", !presAnimEnabled);
@@ -2882,24 +2945,22 @@
       } else {
         frags.forEach((el, i) => el.classList.toggle("shown", i < currentFragCount));
       }
-      const hasMore = presAnimEnabled && ((currentSlide === 9 && slide10Step < 4) || currentFragCount < total);
-      canvas.classList.toggle("has-more", hasMore);
+      const nextTabLbl = getNextTabLabel();
+      const hasMoreFrags = presAnimEnabled && currentFragCount < total;
+      canvas.classList.toggle("has-more", hasMoreFrags || Boolean(nextTabLbl));
 
       const badge = document.getElementById("fragStatusBadge");
-      if (!presAnimEnabled) {
-        badge.textContent = "Animasi OFF";
-        badge.className = "frag-hint done";
-      } else if (currentSlide === 9) {
-        badge.textContent = `Langkah ${slide10Step} / 4`;
-        badge.className = "frag-hint" + (slide10Step >= 4 ? " done" : "");
-      } else if (total === 0) {
-        badge.textContent = "Slide Interaktif";
-        badge.className = "frag-hint done";
-      } else if (currentFragCount < total) {
+      if (hasMoreFrags) {
         badge.textContent = `Klik / → • Poin ${currentFragCount} / ${total}`;
         badge.className = "frag-hint";
+      } else if (nextTabLbl) {
+        badge.textContent = `Klik / → • ${nextTabLbl}`;
+        badge.className = "frag-hint";
+      } else if (!presAnimEnabled) {
+        badge.textContent = "Siap Lanjut Slide";
+        badge.className = "frag-hint done";
       } else {
-        badge.textContent = `Semua tampil (${total}/${total}) • Siap Lanjut`;
+        badge.textContent = total > 0 ? `Semua tampil (${total}/${total}) • Lanjut Slide` : "Siap Lanjut Slide";
         badge.className = "frag-hint done";
       }
     }
@@ -2942,6 +3003,7 @@
 
     function openPresentation(idx = 0) {
       currentSlide = idx;
+      resetSlideTabToStart(currentSlide);
       document.getElementById("presOverlay").classList.add("open");
       document.getElementById("presOverlay").setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
@@ -2959,12 +3021,8 @@
     }
 
     function nextSlide() {
+      // 1. Tampilkan fragmen berikutnya di tab aktif (bila animasi aktif)
       if (presAnimEnabled) {
-        if (currentSlide === 9 && slide10Step < 4) {
-          slide10Step++;
-          renderSlide(true);
-          return;
-        }
         const total = document.getElementById("slideCanvas").querySelectorAll(".frag").length;
         if (currentFragCount < total) {
           currentFragCount++;
@@ -2972,36 +3030,102 @@
           return;
         }
       }
+      // 2. Pindah ke tab berikutnya dulu sebelum pindah slide
+      if (currentSlide === 3 && slide4Tab < 2) {
+        slide4Tab++;
+        renderSlide(false);
+        return;
+      }
+      if (SLIDE_COMP_META[currentSlide]) {
+        const m = SLIDE_COMP_META[currentSlide];
+        if (!slideCompState[m.key]) slideCompState[m.key] = { mode: "bps", kIdx: m.kamus[0], showAll: false };
+        const st = slideCompState[m.key];
+        if (st.mode === "bps") {
+          st.mode = "kamus";
+          st.kIdx = m.kamus[0];
+          renderSlide(true);
+          return;
+        }
+        const pos = m.kamus.indexOf(st.kIdx);
+        if (pos < m.kamus.length - 1) {
+          st.kIdx = m.kamus[pos + 1];
+          renderSlide(true);
+          return;
+        }
+      }
+      if (currentSlide === 9 && slide10Step < 4) {
+        slide10Step++;
+        renderSlide(true);
+        return;
+      }
+      if (SLIDE_DUAL_META[currentSlide]) {
+        const m = SLIDE_DUAL_META[currentSlide];
+        if (slideDualActive[m.key] !== m.b) {
+          slideDualActive[m.key] = m.b;
+          renderSlide(true);
+          return;
+        }
+      }
+      // 3. Baru lanjut ke slide berikutnya
       if (currentSlide < SLIDES.length - 1) {
         currentSlide++;
-        if (currentSlide === 9) slide10Step = 1;
+        resetSlideTabToStart(currentSlide);
         renderSlide(false);
       }
     }
 
     function prevSlide() {
-      if (presAnimEnabled) {
-        if (currentSlide === 9 && slide10Step > 1) {
-          slide10Step--;
+      // 1. Mundurkan fragmen di tab aktif dulu
+      if (presAnimEnabled && currentFragCount > 0) {
+        currentFragCount--;
+        applyFragments();
+        return;
+      }
+      // 2. Mundur ke tab sebelumnya di slide yang sama
+      if (currentSlide === 3 && slide4Tab > 0) {
+        slide4Tab--;
+        renderSlide(true);
+        return;
+      }
+      if (SLIDE_COMP_META[currentSlide]) {
+        const m = SLIDE_COMP_META[currentSlide];
+        const st = slideCompState[m.key];
+        if (st && st.mode === "kamus") {
+          const pos = m.kamus.indexOf(st.kIdx);
+          if (pos > 0) {
+            st.kIdx = m.kamus[pos - 1];
+            renderSlide(true);
+            return;
+          }
+          st.mode = "bps";
           renderSlide(true);
           return;
         }
-        if (currentFragCount > 0) {
-          currentFragCount--;
-          applyFragments();
+      }
+      if (currentSlide === 9 && slide10Step > 1) {
+        slide10Step--;
+        renderSlide(true);
+        return;
+      }
+      if (SLIDE_DUAL_META[currentSlide]) {
+        const m = SLIDE_DUAL_META[currentSlide];
+        if (slideDualActive[m.key] === m.b) {
+          slideDualActive[m.key] = m.a;
+          renderSlide(true);
           return;
         }
       }
+      // 3. Mundur ke slide sebelumnya (posisi tab terakhir & semua poin tampil)
       if (currentSlide > 0) {
         currentSlide--;
-        if (currentSlide === 9) slide10Step = 4;
+        setSlideTabToEnd(currentSlide);
         renderSlide(true);
       }
     }
 
     function goToSlide(i) {
       currentSlide = i;
-      if (currentSlide === 9) slide10Step = 1;
+      resetSlideTabToStart(currentSlide);
       renderSlide(false);
     }
 
