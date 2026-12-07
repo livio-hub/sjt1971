@@ -791,6 +791,44 @@
     }
     .slide-subtab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
+    /* Progressive Reveal / Build Animations (PowerPoint-style) */
+    .slide-canvas .frag {
+      opacity: 0;
+      transform: translateY(18px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide-canvas tr.frag {
+      transform: translateX(-14px);
+    }
+    .slide-canvas .frag.shown,
+    .slide-canvas.no-anim .frag {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+    .slide-canvas.has-more { cursor: pointer; }
+    .slide-canvas.has-more button,
+    .slide-canvas.has-more a,
+    .slide-canvas.has-more select { cursor: pointer; }
+    .frag-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7DD3FC;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .frag-hint.done {
+      background: rgba(74, 222, 128, 0.16);
+      color: #86EFAC;
+      border-color: rgba(74, 222, 128, 0.35);
+    }
+
     .notes-drawer {
       background: #0F172A;
       color: #E2E8F0;
@@ -1368,6 +1406,8 @@
       <div class="pres-top-right">
         <button class="pres-btn font-mono" id="presTimerBtn" onclick="togglePresTimer()" title="Klik untuk Mulai/Jeda Timer 60 Menit">60:00</button>
         <button class="pres-btn" onclick="resetPresTimer()" title="Reset Timer">Reset</button>
+        <button class="pres-btn active-toggle" id="btnAnimToggle" onclick="togglePresAnim()" title="Aktifkan/Matikan Animasi Bertahap (M)">Animasi: ON</button>
+        <button class="pres-btn" onclick="revealAllFragments()" title="Tampilkan Semua Poin di Slide Ini (A)">Munculkan Semua (A)</button>
         <button class="pres-btn" id="btnKamusModal" onclick="togglePresKamus()">Kamus 38/2017 (K)</button>
         <button class="pres-btn" id="btnNotesToggle" onclick="toggleSpeakerNotes()">Catatan (N)</button>
         <button class="pres-btn" onclick="toggleFullScreen()">Layar Penuh (F)</button>
@@ -1377,7 +1417,7 @@
     <div class="pres-progress"><div class="pres-progress-fill" id="presProgressFill"></div></div>
 
     <div class="pres-stage" style="position:relative;">
-      <div class="slide-canvas" id="slideCanvas"></div>
+      <div class="slide-canvas" id="slideCanvas" onclick="handleCanvasClick(event)"></div>
       <!-- Overlay Kamus Lengkap Permenpan 38/2017 di dalam Mode Presentasi -->
       <div id="presKamusModal" style="display:none; position:absolute; inset:16px 28px; background:#fff; border-radius:20px; box-shadow:0 28px 70px rgba(0,0,0,0.55); z-index:40; padding:24px 28px; overflow-y:auto; max-width:1160px; margin:0 auto; border-top:6px solid var(--blue);">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--slate-200);">
@@ -1401,8 +1441,9 @@
     </div>
 
     <div class="pres-footer">
-      <div>Pintasan: <b>← / →</b> pindah slide • <b>K</b> kamus Permenpan 38/2017 • <b>N</b> catatan bicara • <b>T</b> timer • <b>F</b> layar penuh • <b>Esc</b> keluar</div>
+      <div>Pintasan: <b>Klik / → / Spasi</b> poin berikutnya • <b>A</b> tampilkan semua • <b>M</b> animasi on/off • <b>K</b> kamus • <b>N</b> catatan • <b>Esc</b> keluar</div>
       <div style="display:flex; align-items:center; gap:10px;">
+        <span class="frag-hint" id="fragStatusBadge">Siap</span>
         <button class="pres-btn" onclick="prevSlide()">← Sebelumnya</button>
         <span class="font-mono" id="slideCounter" style="font-weight:700; color:#fff;">01 / 17</span>
         <button class="pres-btn" style="background:#0077C8; border-color:#0077C8;" onclick="nextSlide()">Berikutnya →</button>
@@ -1902,10 +1943,10 @@
               Berbagi cara memahami pola penilaian SJT di lingkungan BPS—dari membaca perbedaan Level 1, 2, dan 3 sampai latihan langsung membedakan jawaban bernilai 4 dan bernilai 5.
             </p>
             <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:10px;">
-              <div class="metric-box"><div class="metric-val" style="font-size:15.5px;">Bagian 1</div><div class="metric-lbl">Cara kerja bobot 1–5 & posisi Ahli Pertama</div></div>
-              <div class="metric-box"><div class="metric-val" style="font-size:15.5px;">Bagian 2</div><div class="metric-lbl">Bedah 8+1 kompetensi di keseharian BPS</div></div>
-              <div class="metric-box"><div class="metric-val" style="font-size:15.5px;">Bagian 3</div><div class="metric-lbl">Cara baca cepat soal panjang & 5 jebakan</div></div>
-              <div class="metric-box"><div class="metric-val" style="font-size:15.5px;">Bagian 4</div><div class="metric-lbl">Latihan bareng 6 kasus & tanya jawab</div></div>
+              <div class="metric-box frag"><div class="metric-val" style="font-size:15.5px;">Bagian 1</div><div class="metric-lbl">Cara kerja bobot 1–5 & posisi Ahli Pertama</div></div>
+              <div class="metric-box frag"><div class="metric-val" style="font-size:15.5px;">Bagian 2</div><div class="metric-lbl">Bedah 8+1 kompetensi di keseharian BPS</div></div>
+              <div class="metric-box frag"><div class="metric-val" style="font-size:15.5px;">Bagian 3</div><div class="metric-lbl">Cara baca cepat soal panjang & 5 jebakan</div></div>
+              <div class="metric-box frag"><div class="metric-val" style="font-size:15.5px;">Bagian 4</div><div class="metric-lbl">Latihan bareng 6 kasus & tanya jawab</div></div>
             </div>
           </div>
         `
@@ -1928,20 +1969,20 @@
         render: () => `
           <div class="slide-kicker">Memahami ProASN BKN (CACT • SE Kepala BKN 6/2026)</div>
           <h2 class="slide-h2">Posisi Mansoskul di ProASN & Kenapa Wajib Tahu Teorinya</h2>
-          <div class="grid-4" style="margin-bottom:14px;">
+          <div class="grid-4 frag" style="margin-bottom:14px;">
             <div class="card" style="padding:12px 14px; background:var(--blue-soft); border-color:var(--blue-border);"><div class="lv-num">MANSOSKUL (9 KOMP.)</div><div style="font-size:17px; font-weight:800; color:var(--navy);">±45 Soal / 42 Mnt</div><div style="font-size:11.5px; color:var(--slate-600);">±56 detik/soal • format SJT</div></div>
             <div class="card" style="padding:12px 14px;"><div class="lv-num">TOTAL PROASN</div><div style="font-size:17px; font-weight:800; color:var(--navy);">±180 Menit</div><div style="font-size:11.5px; color:var(--slate-600);">Potensi, Mansoskul, Lit. Digital, Karier</div></div>
             <div class="card" style="padding:12px 14px;"><div class="lv-num">TARGET JPM</div><div style="font-size:17px; font-weight:800; color:var(--green);">≥ 90% / ≥ 80%</div><div style="font-size:11.5px; color:var(--slate-600);">Optimal (Pemetaan) • MS (Promosi)</div></div>
             <div class="card" style="padding:12px 14px;"><div class="lv-num">DAMPAK KARIER</div><div style="font-size:17px; font-weight:800; color:var(--navy);">9-Box Matrix</div><div style="font-size:11.5px; color:var(--slate-600);">Sumbu Potensi Manajemen Talenta</div></div>
           </div>
           <div class="spectrum-grid" style="margin-top:0;">
-            <div class="spec-item s1" style="padding:10px;"><div class="spec-score" style="width:24px;height:24px;font-size:12px;">1</div><h5 style="font-size:12px;">Langsung Adukan</h5><p style="font-size:11px;">Lapor atasan tanpa bicara dulu saat rekan salah tabulasi.</p></div>
-            <div class="spec-item s2" style="padding:10px;"><div class="spec-score" style="width:24px;height:24px;font-size:12px;">2</div><h5 style="font-size:12px;">Ambil Alih Saja</h5><p style="font-size:11px;">Tugas diambil alih biar cepat—rekan tidak belajar.</p></div>
-            <div class="spec-item s3" style="padding:10px;"><div class="spec-score" style="width:24px;height:24px;font-size:12px;">3</div><h5 style="font-size:12px;">Tegur di Rapat</h5><p style="font-size:11px;">Niat mengingatkan, tapi bikin rekan malu di forum.</p></div>
-            <div class="spec-item s4" style="padding:10px;"><div class="spec-score" style="width:24px;height:24px;font-size:12px;">4</div><h5 style="font-size:12px;">Perbaiki Sendiri</h5><p style="font-size:11px;">Baik hati memperbaiki, tapi rekan belum dilatih.</p></div>
-            <div class="spec-item s5" style="padding:10px;"><div class="spec-score" style="width:24px;height:24px;font-size:12px;">5</div><h5 style="font-size:12px;">Diskusi & Bimbing</h5><p style="font-size:11px;">Bicara empat mata, tunjukkan salahnya, bimbing.</p></div>
+            <div class="spec-item s1 frag" style="padding:10px;"><div class="spec-score" style="width:24px;height:24px;font-size:12px;">1</div><h5 style="font-size:12px;">Langsung Adukan</h5><p style="font-size:11px;">Lapor atasan tanpa bicara dulu saat rekan salah tabulasi.</p></div>
+            <div class="spec-item s2 frag" style="padding:10px;"><div class="spec-score" style="width:24px;height:24px;font-size:12px;">2</div><h5 style="font-size:12px;">Ambil Alih Saja</h5><p style="font-size:11px;">Tugas diambil alih biar cepat—rekan tidak belajar.</p></div>
+            <div class="spec-item s3 frag" style="padding:10px;"><div class="spec-score" style="width:24px;height:24px;font-size:12px;">3</div><h5 style="font-size:12px;">Tegur di Rapat</h5><p style="font-size:11px;">Niat mengingatkan, tapi bikin rekan malu di forum.</p></div>
+            <div class="spec-item s4 frag" style="padding:10px;"><div class="spec-score" style="width:24px;height:24px;font-size:12px;">4</div><h5 style="font-size:12px;">Perbaiki Sendiri</h5><p style="font-size:11px;">Baik hati memperbaiki, tapi rekan belum dilatih.</p></div>
+            <div class="spec-item s5 frag" style="padding:10px;"><div class="spec-score" style="width:24px;height:24px;font-size:12px;">5</div><h5 style="font-size:12px;">Diskusi & Bimbing</h5><p style="font-size:11px;">Bicara empat mata, tunjukkan salahnya, bimbing.</p></div>
           </div>
-          <div class="callout callout-amber" style="margin-top:12px; font-size:13px;">
+          <div class="callout callout-amber frag" style="margin-top:12px; font-size:13px;">
             <b>Pelajaran dari pengalaman mengerjakan asesmen ini:</b> Jangan menjawab semata-mata pakai <b>subjektivitas atau kebiasaan harian</b>! Pahami teori 9 kompetensi beserta level saat ini dan level tujuan—tanpa tahu teorinya, kita mudah tanpa sadar memilih opsi di <b>level di bawahnya</b>.
           </div>
         `
@@ -1958,14 +1999,14 @@
               <table class="clean-table" style="font-size:13px;">
                 <thead><tr><th style="width:90px;">Level</th><th style="width:170px;">Jenjang Umum</th><th>Gambaran Perilaku yang Dicari Asesor</th></tr></thead>
                 <tbody>
-                  <tr><td class="font-mono"><b>Level 1</b></td><td>Pelaksana Pemula</td><td>Menerapkan aturan pada <b>diri sendiri</b>, umumnya masih menunggu arahan.</td></tr>
-                  <tr style="background:#ECFDF5;"><td class="font-mono" style="color:#15803D;"><b>Level 2 ★</b></td><td><b>JF Ahli Pertama</b></td><td><b>Mandiri</b> di tugas teknisnya, mulai aktif mengingatkan dan membantu rekan, mencari cara kerja lebih baik, menganalisis masalah tugasnya.</td></tr>
-                  <tr style="background:#EBF5FF;"><td class="font-mono" style="color:#0077C8;"><b>Level 3 ▲</b></td><td><b>Target Ahli Muda</b></td><td>Membimbing tim kecil atau mitra, membandingkan alternatif dan risiko, serta <b>memperbaiki alur/standar kerja unit</b>.</td></tr>
-                  <tr><td class="font-mono"><b>Level 4</b></td><td>JF Ahli Madya</td><td>Lingkup instansi/satker lintas unit, merancang sistem baru, dan aliansi strategis lintas OPD.</td></tr>
-                  <tr><td class="font-mono"><b>Level 5</b></td><td>JF Ahli Utama / JPT</td><td>Lingkup nasional atau lintas kementerian/lembaga; menetapkan arah kebijakan.</td></tr>
+                  <tr class="frag"><td class="font-mono"><b>Level 1</b></td><td>Pelaksana Pemula</td><td>Menerapkan aturan pada <b>diri sendiri</b>, umumnya masih menunggu arahan.</td></tr>
+                  <tr class="frag" style="background:#ECFDF5;"><td class="font-mono" style="color:#15803D;"><b>Level 2 ★</b></td><td><b>JF Ahli Pertama</b></td><td><b>Mandiri</b> di tugas teknisnya, mulai aktif mengingatkan dan membantu rekan, mencari cara kerja lebih baik, menganalisis masalah tugasnya.</td></tr>
+                  <tr class="frag" style="background:#EBF5FF;"><td class="font-mono" style="color:#0077C8;"><b>Level 3 ▲</b></td><td><b>Target Ahli Muda</b></td><td>Membimbing tim kecil atau mitra, membandingkan alternatif dan risiko, serta <b>memperbaiki alur/standar kerja unit</b>.</td></tr>
+                  <tr class="frag"><td class="font-mono"><b>Level 4</b></td><td>JF Ahli Madya</td><td>Lingkup instansi/satker lintas unit, merancang sistem baru, dan aliansi strategis lintas OPD.</td></tr>
+                  <tr class="frag"><td class="font-mono"><b>Level 5</b></td><td>JF Ahli Utama / JPT</td><td>Lingkup nasional atau lintas kementerian/lembaga; menetapkan arah kebijakan.</td></tr>
                 </tbody>
               </table>
-              <div class="callout callout-green" style="margin-top:12px; font-size:13px;">
+              <div class="callout callout-green frag" style="margin-top:12px; font-size:13px;">
                 <b>Kunci penting:</b> Saat menjawab SJT, patokannya adalah <b>indikator level saat ini (Level 2) dan level tujuan (Level 3)</b>—bukan sekadar apa yang biasa kita lakukan menurut perasaan pribadi. Ketidaktahuan terhadap teori level inilah yang sering membuat jawaban jatuh ke Level 1.
               </div>
             `;
@@ -1973,17 +2014,17 @@
             body = `
               <p style="font-size:13.5px; color:var(--slate-600); margin-bottom:12px;"><b>Satu Situasi BPS yang Sama:</b> <em>Kantor beralih dari kuesioner kertas (PAPI) ke aplikasi CAPI/FASIH di tengah survei, dan banyak mitra lapangan kebingungan.</em></p>
               <div class="grid-3">
-                <div class="card" style="background:var(--slate-50); padding:16px;">
+                <div class="card frag" style="background:var(--slate-50); padding:16px;">
                   <div class="lv-num">LEVEL 1 (Biasanya Skor 3)</div>
                   <h4 style="font-size:15px; color:var(--navy); margin:4px 0 8px;">"Yang penting saya ikut"</h4>
                   <p style="font-size:13px; color:var(--slate-600);">Memakai aplikasi baru sesuai perintah pengawas seadanya, tidak ikut membantu ketika rekan atau mitra lain kesulitan.</p>
                 </div>
-                <div class="card" style="background:var(--green-soft); border:2px solid var(--green-bright); padding:16px;">
+                <div class="card frag" style="background:var(--green-soft); border:2px solid var(--green-bright); padding:16px;">
                   <div class="lv-num" style="color:var(--green);">LEVEL 2 — AHLI PERTAMA (Skor 4)</div>
                   <h4 style="font-size:15px; color:var(--navy); margin:4px 0 8px;">"Saya cepat mandiri & mau bantu"</h4>
                   <p style="font-size:13px; color:#14532D;">Cepat mempelajari aplikasinya sendiri tanpa mengeluh, pekerjaan pribadi lancar, dan bersedia menjelaskan saat mitra bertanya.</p>
                 </div>
-                <div class="card" style="background:var(--blue-soft); border:2px solid var(--blue); padding:16px;">
+                <div class="card frag" style="background:var(--blue-soft); border:2px solid var(--blue); padding:16px;">
                   <div class="lv-num">LEVEL 3 — TARGET SKOR 5</div>
                   <h4 style="font-size:15px; color:var(--navy); margin:4px 0 8px;">"Saya bantu tim & siapkan solusi"</h4>
                   <p style="font-size:13px; color:var(--navy);">Membuat panduan bergambar 1 halaman, mengadakan sesi praktik singkat untuk mitra, mencatat bug sinkronisasi, dan meneruskannya ke tim IT setiap hari.</p>
@@ -1993,7 +2034,7 @@
           } else {
             body = `
               <div class="grid-2" style="gap:16px;">
-                <div class="card" style="background:var(--green-soft); border-color:var(--green-border); padding:18px;">
+                <div class="card frag" style="background:var(--green-soft); border-color:var(--green-border); padding:18px;">
                   <h4 style="font-size:15.5px; color:#14532D; margin-bottom:8px;">Ini BUKAN Melampaui Wewenang (Pilih!)</h4>
                   <ul style="padding-left:18px; font-size:13.5px; color:#166534; display:grid; gap:7px;">
                     <li>Memverifikasi data janggal lebih dulu sebelum melapor ke ketua tim.</li>
@@ -2002,7 +2043,7 @@
                     <li>Mendampingi mitra atau rekan baru yang kesulitan memahami konsep survei.</li>
                   </ul>
                 </div>
-                <div class="card" style="background:var(--rose-soft); border-color:var(--rose-border); padding:18px;">
+                <div class="card frag" style="background:var(--rose-soft); border-color:var(--rose-border); padding:18px;">
                   <h4 style="font-size:15.5px; color:#9F1239; margin-bottom:8px;">Ini Baru Melampaui Wewenang (Hindari!)</h4>
                   <ul style="padding-left:18px; font-size:13.5px; color:#881337; display:grid; gap:7px;">
                     <li>Mengganti sampel rumah tangga sendiri tanpa pedoman dan persetujuan pengawas.</li>
@@ -2012,7 +2053,7 @@
                   </ul>
                 </div>
               </div>
-              <div class="callout" style="margin-top:12px; font-size:13.5px;">
+              <div class="callout frag" style="margin-top:12px; font-size:13.5px;">
                 <b>Kesimpulan praktis:</b> Di peran Ahli Pertama, jadilah rekan kerja yang <b>paling proaktif menyiapkan solusi dan koordinasi</b>, sambil tetap menghormati jalur keputusan pimpinan bila menyangkut kebijakan.
               </div>
             `;
@@ -2038,28 +2079,28 @@
           <div class="slide-kicker">Peta Besar 8 Manajerial + 1 Sosial Kultural</div>
           <h2 class="slide-h2">Di Mana Saja Kesembilan Kompetensi Ini Muncul di BPS?</h2>
           <div class="cycle-grid" style="margin-top:8px;">
-            <div class="cycle-card" style="border-top-color:#0077C8;">
+            <div class="cycle-card frag" style="border-top-color:#0077C8;">
               <div class="cycle-step">1. PERSIAPAN</div>
               <h5>Pelatihan & Metodologi</h5>
               <p><b>Komunikasi</b> (jelaskan konsep ke mitra), <b>Pengembangan Diri/Orang Lain</b>, dan <b>Mengelola Perubahan</b> (aplikasi/SOP baru).</p>
             </div>
-            <div class="cycle-card" style="border-top-color:#16A34A;">
+            <div class="cycle-card frag" style="border-top-color:#16A34A;">
               <div class="cycle-step" style="color:#15803D;">2. LAPANGAN</div>
               <h5>Pencacahan & Mitra</h5>
               <p><b>Kerja Sama</b> (lintas pihak/OPD), <b>Perekat Bangsa</b> (adat, bahasa lokal, isu bantuan), dan <b>Pengambilan Keputusan</b> (cuaca/sampel).</p>
             </div>
-            <div class="cycle-card" style="border-top-color:#EA580C;">
+            <div class="cycle-card frag" style="border-top-color:#EA580C;">
               <div class="cycle-step" style="color:#EA580C;">3. PENGOLAHAN</div>
               <h5>Validasi & Analisis</h5>
               <p><b>Integritas</b> (verifikasi data karangan, tolak poles angka) dan <b>Orientasi pada Hasil</b> (script validasi otomatis & mutu tabel).</p>
             </div>
-            <div class="cycle-card" style="border-top-color:#7E22CE;">
+            <div class="cycle-card frag" style="border-top-color:#7E22CE;">
               <div class="cycle-step" style="color:#7E22CE;">4. RILIS & PST</div>
               <h5>Layanan Pengguna</h5>
               <p><b>Pelayanan Publik</b> (adil, taat UU 16/1997, alternatif data) dan <b>Komunikasi</b> (jelaskan inflasi/IPM ke media dan Pemda).</p>
             </div>
           </div>
-          <div class="callout" style="margin-top:18px; font-size:13.5px;">
+          <div class="callout frag" style="margin-top:18px; font-size:13.5px;">
             <b>Tips membaca soal:</b> Begitu membaca latar ceritanya (misalnya di PST, di pengolahan, atau di desa adat), biasanya Anda sudah langsung bisa menebak 1–2 kompetensi utama yang sedang diukur. <span style="color:var(--slate-500); font-size:12px;">(Sumber: Permenpan RB No. 38 Tahun 2017)</span>
           </div>
         `
@@ -2132,18 +2173,18 @@
           <div class="slide-kicker">Pegangan Cepat Saat Duduk di Depan Layar CAT</div>
           <h2 class="slide-h2">Alur P-E-C-A-H & Saringan Skor 5 "S-I-A-P"</h2>
           <div class="pecah-grid" style="margin-bottom:14px;">
-            <div class="pecah-card" style="padding:12px;"><div class="pecah-letter" style="width:28px;height:28px;font-size:14px;">P</div><h4 style="font-size:13px;">Pahami Peran</h4><p style="font-size:11.5px;">Baca akhir soal; cek peran & batas wewenang.</p></div>
-            <div class="pecah-card" style="padding:12px;"><div class="pecah-letter" style="width:28px;height:28px;font-size:14px;">E</div><h4 style="font-size:13px;">Eliminasi</h4><p style="font-size:11.5px;">Coret opsi pasif, menyalahkan, atau langgar SOP.</p></div>
-            <div class="pecah-card" style="padding:12px;"><div class="pecah-letter" style="width:28px;height:28px;font-size:14px;">C</div><h4 style="font-size:13px;">Compare 2</h4><p style="font-size:11.5px;">Fokus pada dua pilihan terbaik (Skor 4 vs 5).</p></div>
-            <div class="pecah-card" style="padding:12px;"><div class="pecah-letter" style="width:28px;height:28px;font-size:14px;">A</div><h4 style="font-size:13px;">Aplikasi S-I-A-P</h4><p style="font-size:11.5px;">Pilih opsi yang unsur S-I-A-P-nya paling utuh.</p></div>
-            <div class="pecah-card" style="padding:12px;"><div class="pecah-letter" style="width:28px;height:28px;font-size:14px;">H</div><h4 style="font-size:13px;">Hitung & Konsisten</h4><p style="font-size:11.5px;">45–60 dtk/soal; jaga konsistensi lintas soal.</p></div>
+            <div class="pecah-card frag" style="padding:12px;"><div class="pecah-letter" style="width:28px;height:28px;font-size:14px;">P</div><h4 style="font-size:13px;">Pahami Peran</h4><p style="font-size:11.5px;">Baca akhir soal; cek peran & batas wewenang.</p></div>
+            <div class="pecah-card frag" style="padding:12px;"><div class="pecah-letter" style="width:28px;height:28px;font-size:14px;">E</div><h4 style="font-size:13px;">Eliminasi</h4><p style="font-size:11.5px;">Coret opsi pasif, menyalahkan, atau langgar SOP.</p></div>
+            <div class="pecah-card frag" style="padding:12px;"><div class="pecah-letter" style="width:28px;height:28px;font-size:14px;">C</div><h4 style="font-size:13px;">Compare 2</h4><p style="font-size:11.5px;">Fokus pada dua pilihan terbaik (Skor 4 vs 5).</p></div>
+            <div class="pecah-card frag" style="padding:12px;"><div class="pecah-letter" style="width:28px;height:28px;font-size:14px;">A</div><h4 style="font-size:13px;">Aplikasi S-I-A-P</h4><p style="font-size:11.5px;">Pilih opsi yang unsur S-I-A-P-nya paling utuh.</p></div>
+            <div class="pecah-card frag" style="padding:12px;"><div class="pecah-letter" style="width:28px;height:28px;font-size:14px;">H</div><h4 style="font-size:13px;">Hitung & Konsisten</h4><p style="font-size:11.5px;">45–60 dtk/soal; jaga konsistensi lintas soal.</p></div>
           </div>
           <div class="siap-box" style="padding:16px 18px; margin-bottom:0;">
             <div class="siap-grid" style="margin-top:0;">
-              <div class="siap-item" style="padding:11px;"><div class="siap-badge">S</div><h5>Solutif Akar Masalah</h5><p>Perbaiki sumber kendala, bukan tambal sulam.</p></div>
-              <div class="siap-item" style="padding:11px;"><div class="siap-badge">I</div><h5>Integritas & Aturan</h5><p>Data jujur, UU 16/1997, keselamatan petugas.</p></div>
-              <div class="siap-item" style="padding:11px;"><div class="siap-badge">A</div><h5>Aktif Koordinasi</h5><p>Ajak tim, atasan, mitra, atau pengguna bicara.</p></div>
-              <div class="siap-item" style="padding:11px;"><div class="siap-badge">P</div><h5>Preventif Sistemik</h5><p>Cek ulang, dokumentasi, atau standar tim.</p></div>
+              <div class="siap-item frag" style="padding:11px;"><div class="siap-badge">S</div><h5>Solutif Akar Masalah</h5><p>Perbaiki sumber kendala, bukan tambal sulam.</p></div>
+              <div class="siap-item frag" style="padding:11px;"><div class="siap-badge">I</div><h5>Integritas & Aturan</h5><p>Data jujur, UU 16/1997, keselamatan petugas.</p></div>
+              <div class="siap-item frag" style="padding:11px;"><div class="siap-badge">A</div><h5>Aktif Koordinasi</h5><p>Ajak tim, atasan, mitra, atau pengguna bicara.</p></div>
+              <div class="siap-item frag" style="padding:11px;"><div class="siap-badge">P</div><h5>Preventif Sistemik</h5><p>Cek ulang, dokumentasi, atau standar tim.</p></div>
             </div>
           </div>
         `
@@ -2156,17 +2197,17 @@
         render: () => `
           <div class="slide-kicker">Pola Pengecoh yang Sering Menjebak</div>
           <h2 class="slide-h2">Hindari Jebakan Subjektivitas & 5 Refleks Klasik BPS</h2>
-          <div class="callout callout-amber" style="margin-bottom:12px; font-size:13px;">
+          <div class="callout callout-amber frag" style="margin-bottom:12px; font-size:13px;">
             <b>Jebakan #0 (Paling Sering Terjadi):</b> Mengisi SJT sesuai <em>"perasaan saya / biasanya saya begini"</em> tanpa mengacu pada <b>teori 9 kompetensi & level tujuan</b>—akibatnya tanpa sadar kita malah memilih opsi di level di bawahnya.
           </div>
           <table class="clean-table" style="font-size:12.8px;">
             <thead><tr><th style="width:38px;">No</th><th style="width:195px;">Kebiasaan Refleks</th><th>Pola Skor 3–4 (Hati-hati)</th><th style="background:#15803D;">Pola Skor 5 (Sesuai Level Target)</th></tr></thead>
             <tbody>
-              <tr><td class="font-mono">1</td><td><b>Refleks lembur</b></td><td>Tambah jam kerja untuk cek data manual.</td><td>Buat cara kerja lebih efisien (script/validasi) & uji coba.</td></tr>
-              <tr><td class="font-mono">2</td><td><b>Menolak secara kaku</b></td><td>Menolak permintaan data rahasia lalu selesai.</td><td>Tolak ramah, jelaskan aturan, beri alternatif data yang sah.</td></tr>
-              <tr><td class="font-mono">3</td><td><b>Dikerjakan sendiri</b></td><td>Ambil alih/perbaiki sendiri salah hitung rekan.</td><td>Diskusi empat mata, tunjukkan salahnya, bimbing perbaikan.</td></tr>
-              <tr><td class="font-mono">4</td><td><b>Lapor mentah-mentah</b></td><td>Langsung mengadu ke pimpinan tanpa cek dulu.</td><td>Verifikasi fakta dulu, siapkan usulan solusi, lapor resmi.</td></tr>
-              <tr><td class="font-mono">5</td><td><b>Sungkan / kasihan</b></td><td>Naikkan sedikit nilai mitra atau dahulukan kerabat.</td><td>Tetap adil pada bukti & antrean, jelaskan dengan santun.</td></tr>
+              <tr class="frag"><td class="font-mono">1</td><td><b>Refleks lembur</b></td><td>Tambah jam kerja untuk cek data manual.</td><td>Buat cara kerja lebih efisien (script/validasi) & uji coba.</td></tr>
+              <tr class="frag"><td class="font-mono">2</td><td><b>Menolak secara kaku</b></td><td>Menolak permintaan data rahasia lalu selesai.</td><td>Tolak ramah, jelaskan aturan, beri alternatif data yang sah.</td></tr>
+              <tr class="frag"><td class="font-mono">3</td><td><b>Dikerjakan sendiri</b></td><td>Ambil alih/perbaiki sendiri salah hitung rekan.</td><td>Diskusi empat mata, tunjukkan salahnya, bimbing perbaikan.</td></tr>
+              <tr class="frag"><td class="font-mono">4</td><td><b>Lapor mentah-mentah</b></td><td>Langsung mengadu ke pimpinan tanpa cek dulu.</td><td>Verifikasi fakta dulu, siapkan usulan solusi, lapor resmi.</td></tr>
+              <tr class="frag"><td class="font-mono">5</td><td><b>Sungkan / kasihan</b></td><td>Naikkan sedikit nilai mitra atau dahulukan kerabat.</td><td>Tetap adil pada bukti & antrean, jelaskan dengan santun.</td></tr>
             </tbody>
           </table>
         `
@@ -2204,13 +2245,13 @@
             <div class="card" style="padding:18px;">
               <h4 style="font-size:15.5px; color:var(--navy); margin-bottom:10px;">4 Kebiasaan Penting Saat Tes CAT</h4>
               <ul style="padding-left:18px; font-size:13.5px; color:var(--slate-700); display:grid; gap:7px;">
-                <li><b>Jaga ritme ~56 detik/soal (45 soal / 42 mnt):</b> jangan tertahan lama di satu nomor abu-abu.</li>
-                <li><b>Cek kata tanya soal:</b> bedakan <em>"langkah awal/pertama"</em> (klarifikasi & koordinasi) vs <em>"tindakan penyelesaian"</em>.</li>
-                <li><b>Jangan kosongkan jawaban:</b> kosong = 0, sedangkan setiap opsi SJT tetap berbobot.</li>
-                <li><b>Jaga stamina 3 jam ProASN:</b> Mansoskul satu rangkaian dengan ratusan soal Potensi & Literasi Digital.</li>
+                <li class="frag"><b>Jaga ritme ~56 detik/soal (45 soal / 42 mnt):</b> jangan tertahan lama di satu nomor abu-abu.</li>
+                <li class="frag"><b>Cek kata tanya soal:</b> bedakan <em>"langkah awal/pertama"</em> (klarifikasi & koordinasi) vs <em>"tindakan penyelesaian"</em>.</li>
+                <li class="frag"><b>Jangan kosongkan jawaban:</b> kosong = 0, sedangkan setiap opsi SJT tetap berbobot.</li>
+                <li class="frag"><b>Jaga stamina 3 jam ProASN:</b> Mansoskul satu rangkaian dengan ratusan soal Potensi & Literasi Digital.</li>
               </ul>
             </div>
-            <div class="card" style="background:var(--blue-soft); border-color:var(--blue-border); padding:18px;">
+            <div class="card frag" style="background:var(--blue-soft); border-color:var(--blue-border); padding:18px;">
               <h4 style="font-size:15.5px; color:var(--navy); margin-bottom:10px;">Gunakan Simulasi 18 Soal di Web Ini</h4>
               <ul style="padding-left:18px; font-size:13.5px; color:var(--navy); display:grid; gap:7px;">
                 <li>Berisi <b>18 soal konteks BPS</b> (2 soal untuk setiap kompetensi).</li>
@@ -2234,12 +2275,12 @@
             <div class="slide-kicker">Rangkuman Satu Jam Pertemuan Kita</div>
             <h2 class="slide-h2" style="margin-bottom:0;">4 Hal yang Perlu Dibawa Pulang</h2>
             <div class="grid-2" style="gap:14px;">
-              <div class="metric-box" style="padding:16px;"><div class="metric-val" style="font-size:16px; color:#7DD3FC;">1. Jawab Sesuai Teori Level</div><p style="font-size:13.5px; color:#E2E8F0; margin-top:6px;">Pahami 9 kompetensi serta <b>Level 2 → Level 3</b>—jangan menjawab pakai subjektivitas pribadi agar tidak jatuh ke level bawah.</p></div>
-              <div class="metric-box" style="padding:16px;"><div class="metric-val" style="font-size:16px; color:#86EFAC;">2. Pakai P-E-C-A-H & S-I-A-P</div><p style="font-size:13.5px; color:#E2E8F0; margin-top:6px;">Saring opsi terbaik lewat <b>Solutif</b>, <b>Integritas</b>, <b>Aktif</b> berkoordinasi, dan langkah <b>Preventif</b>.</p></div>
-              <div class="metric-box" style="padding:16px;"><div class="metric-val" style="font-size:16px; color:#FDBA74;">3. Sadari 5 Jebakan BPS</div><p style="font-size:13.5px; color:#E2E8F0; margin-top:6px;">Waspadai refleks lembur, menolak kaku, kerja sendiri, lapor tanpa cek fakta, dan rasa sungkan.</p></div>
-              <div class="metric-box" style="padding:16px;"><div class="metric-val" style="font-size:16px; color:#E9D5FF;">4. Latih & Biasakan</div><p style="font-size:13.5px; color:#E2E8F0; margin-top:6px;">Pada akhirnya, SJT hanyalah cermin kebiasaan kerja profesional kita sehari-hari di kantor dan lapangan.</p></div>
+              <div class="metric-box frag" style="padding:16px;"><div class="metric-val" style="font-size:16px; color:#7DD3FC;">1. Jawab Sesuai Teori Level</div><p style="font-size:13.5px; color:#E2E8F0; margin-top:6px;">Pahami 9 kompetensi serta <b>Level 2 → Level 3</b>—jangan menjawab pakai subjektivitas pribadi agar tidak jatuh ke level bawah.</p></div>
+              <div class="metric-box frag" style="padding:16px;"><div class="metric-val" style="font-size:16px; color:#86EFAC;">2. Pakai P-E-C-A-H & S-I-A-P</div><p style="font-size:13.5px; color:#E2E8F0; margin-top:6px;">Saring opsi terbaik lewat <b>Solutif</b>, <b>Integritas</b>, <b>Aktif</b> berkoordinasi, dan langkah <b>Preventif</b>.</p></div>
+              <div class="metric-box frag" style="padding:16px;"><div class="metric-val" style="font-size:16px; color:#FDBA74;">3. Sadari 5 Jebakan BPS</div><p style="font-size:13.5px; color:#E2E8F0; margin-top:6px;">Waspadai refleks lembur, menolak kaku, kerja sendiri, lapor tanpa cek fakta, dan rasa sungkan.</p></div>
+              <div class="metric-box frag" style="padding:16px;"><div class="metric-val" style="font-size:16px; color:#E9D5FF;">4. Latih & Biasakan</div><p style="font-size:13.5px; color:#E2E8F0; margin-top:6px;">Pada akhirnya, SJT hanyalah cermin kebiasaan kerja profesional kita sehari-hari di kantor dan lapangan.</p></div>
             </div>
-            <div style="text-align:center; padding-top:10px; border-top:1px solid rgba(255,255,255,0.16);">
+            <div class="frag" style="text-align:center; padding-top:10px; border-top:1px solid rgba(255,255,255,0.16);">
               <div style="font-size:21px; font-weight:800; color:#fff;">Terima Kasih — Mari Berdiskusi & Tanya Jawab</div>
               <div style="font-size:13px; color:#CBD5E1; margin-top:4px;">Rujukan: Permenpan RB No. 38/2017 • Kepmenpan RB SKJ.5/2024 • PerBKN No. 4/2024 (CACT) • SE Kepala BKN No. 6/2026 (ProASN) • UU No. 16/1997</div>
             </div>
@@ -2642,12 +2683,12 @@
     function setSlideCompKamus(slideKey, kIdx) {
       if (!slideCompState[slideKey]) slideCompState[slideKey] = { mode: "kamus", kIdx: kIdx, showAll: false };
       slideCompState[slideKey].kIdx = kIdx;
-      renderSlide();
+      renderSlide(true);
     }
     function toggleSlideCompLevels(slideKey) {
       if (!slideCompState[slideKey]) slideCompState[slideKey] = { mode: "kamus", kIdx: 0, showAll: false };
       slideCompState[slideKey].showAll = !slideCompState[slideKey].showAll;
-      renderSlide();
+      renderSlide(true);
     }
 
     function renderSlideCompGroup(slideKey, compIds, kamusIndices, title, kicker) {
@@ -2660,7 +2701,7 @@
         const cards = compIds.map(id => COMPETENCIES.find(c => c.id === id)).map(c => {
           const clsTag = c.id === "perekat" ? "c-sos" : ("c-" + (c.cluster === "kl4" ? "kl3" : c.cluster));
           return `
-            <div class="comp-card" style="padding:15px 16px; gap:8px;">
+            <div class="comp-card frag" style="padding:15px 16px; gap:8px;">
               <div class="comp-top">
                 <h4 class="comp-title" style="font-size:15.5px;">${c.name}</h4>
                 <span class="comp-cluster ${clsTag}">${c.clusterLabel}</span>
@@ -2699,7 +2740,7 @@
               const bd = isLv2 ? "var(--green-border)" : (isLv3 ? "var(--blue-border)" : "var(--slate-200)");
               const bdg = isLv2 ? " ★ STANDAR AHLI PERTAMA" : (isLv3 ? " ▲ TARGET AHLI MUDA" : "");
               return `
-                <div style="background:${bg}; border:1.5px solid ${bd}; border-radius:11px; padding:10px 14px;">
+                <div class="frag" style="background:${bg}; border:1.5px solid ${bd}; border-radius:11px; padding:10px 14px;">
                   <div style="font-size:11.5px; font-weight:800; color:${isLv2 ? "var(--green)" : "var(--blue)"};">LEVEL ${item.lv}${bdg} — <span style="color:var(--navy);">${item.title}</span></div>
                   <ul style="padding-left:16px; font-size:12px; color:var(--slate-700); margin-top:4px; display:grid; gap:2px;">
                     ${item.ind.map(x => `<li>${x}</li>`).join("")}
@@ -2827,11 +2868,50 @@
       ).join("");
     }
 
-    function renderSlide() {
+    let presAnimEnabled = true;
+    let currentFragCount = 0;
+
+    function applyFragments() {
+      const canvas = document.getElementById("slideCanvas");
+      canvas.classList.toggle("no-anim", !presAnimEnabled);
+      const frags = canvas.querySelectorAll(".frag");
+      const total = frags.length;
+      if (!presAnimEnabled) {
+        frags.forEach(el => el.classList.add("shown"));
+        currentFragCount = total;
+      } else {
+        frags.forEach((el, i) => el.classList.toggle("shown", i < currentFragCount));
+      }
+      const hasMore = presAnimEnabled && ((currentSlide === 9 && slide10Step < 4) || currentFragCount < total);
+      canvas.classList.toggle("has-more", hasMore);
+
+      const badge = document.getElementById("fragStatusBadge");
+      if (!presAnimEnabled) {
+        badge.textContent = "Animasi OFF";
+        badge.className = "frag-hint done";
+      } else if (currentSlide === 9) {
+        badge.textContent = `Langkah ${slide10Step} / 4`;
+        badge.className = "frag-hint" + (slide10Step >= 4 ? " done" : "");
+      } else if (total === 0) {
+        badge.textContent = "Slide Interaktif";
+        badge.className = "frag-hint done";
+      } else if (currentFragCount < total) {
+        badge.textContent = `Klik / → • Poin ${currentFragCount} / ${total}`;
+        badge.className = "frag-hint";
+      } else {
+        badge.textContent = `Semua tampil (${total}/${total}) • Siap Lanjut`;
+        badge.className = "frag-hint done";
+      }
+    }
+
+    function renderSlide(showAllOnEnter = false) {
       const s = SLIDES[currentSlide];
       const canvas = document.getElementById("slideCanvas");
       canvas.className = "slide-canvas" + (s.dark ? " dark-slide" : "");
       canvas.innerHTML = s.render();
+      const total = canvas.querySelectorAll(".frag").length;
+      currentFragCount = (showAllOnEnter || !presAnimEnabled) ? total : 0;
+      applyFragments();
       document.getElementById("slideCounter").textContent = `${String(currentSlide + 1).padStart(2, "0")} / ${SLIDES.length}`;
       document.getElementById("slideJumpSelect").value = String(currentSlide);
       document.getElementById("presProgressFill").style.width = `${((currentSlide + 1) / SLIDES.length) * 100}%`;
@@ -2839,12 +2919,33 @@
       document.getElementById("notesBody").textContent = s.notes;
     }
 
+    function revealAllFragments() {
+      const canvas = document.getElementById("slideCanvas");
+      if (currentSlide === 9) { slide10Step = 4; renderSlide(true); return; }
+      currentFragCount = canvas.querySelectorAll(".frag").length;
+      applyFragments();
+    }
+
+    function togglePresAnim() {
+      presAnimEnabled = !presAnimEnabled;
+      const btn = document.getElementById("btnAnimToggle");
+      btn.textContent = presAnimEnabled ? "Animasi: ON" : "Animasi: OFF";
+      btn.classList.toggle("active-toggle", presAnimEnabled);
+      if (!presAnimEnabled) revealAllFragments();
+      else renderSlide(false);
+    }
+
+    function handleCanvasClick(e) {
+      if (e.target.closest("button, a, select, input, label, .opt-btn, .case-tab, .slide-subtab")) return;
+      nextSlide();
+    }
+
     function openPresentation(idx = 0) {
       currentSlide = idx;
       document.getElementById("presOverlay").classList.add("open");
       document.getElementById("presOverlay").setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
-      renderSlide();
+      renderSlide(false);
     }
 
     function closePresentation() {
@@ -2857,9 +2958,52 @@
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     }
 
-    function nextSlide() { if (currentSlide < SLIDES.length - 1) { currentSlide++; renderSlide(); } }
-    function prevSlide() { if (currentSlide > 0) { currentSlide--; renderSlide(); } }
-    function goToSlide(i) { currentSlide = i; renderSlide(); }
+    function nextSlide() {
+      if (presAnimEnabled) {
+        if (currentSlide === 9 && slide10Step < 4) {
+          slide10Step++;
+          renderSlide(true);
+          return;
+        }
+        const total = document.getElementById("slideCanvas").querySelectorAll(".frag").length;
+        if (currentFragCount < total) {
+          currentFragCount++;
+          applyFragments();
+          return;
+        }
+      }
+      if (currentSlide < SLIDES.length - 1) {
+        currentSlide++;
+        if (currentSlide === 9) slide10Step = 1;
+        renderSlide(false);
+      }
+    }
+
+    function prevSlide() {
+      if (presAnimEnabled) {
+        if (currentSlide === 9 && slide10Step > 1) {
+          slide10Step--;
+          renderSlide(true);
+          return;
+        }
+        if (currentFragCount > 0) {
+          currentFragCount--;
+          applyFragments();
+          return;
+        }
+      }
+      if (currentSlide > 0) {
+        currentSlide--;
+        if (currentSlide === 9) slide10Step = 4;
+        renderSlide(true);
+      }
+    }
+
+    function goToSlide(i) {
+      currentSlide = i;
+      if (currentSlide === 9) slide10Step = 1;
+      renderSlide(false);
+    }
 
     function toggleSpeakerNotes() {
       const d = document.getElementById("notesDrawer");
@@ -2907,6 +3051,8 @@
       if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); nextSlide(); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); prevSlide(); }
       else if (e.key === "Escape") { if (presKamusOpen) togglePresKamus(); else closePresentation(); }
+      else if (e.key.toLowerCase() === "a") { revealAllFragments(); }
+      else if (e.key.toLowerCase() === "m") { togglePresAnim(); }
       else if (e.key.toLowerCase() === "k") { togglePresKamus(); }
       else if (e.key.toLowerCase() === "n") { toggleSpeakerNotes(); }
       else if (e.key.toLowerCase() === "f") { toggleFullScreen(); }
